@@ -46,8 +46,8 @@ total and position minimums.
 
 ## Keep your job and your progress
 
-- Reach the playoffs at least once in your first four full seasons (Seasons 2–5
-  for a new late-start career). The introductory season is a grace period.
+- Your four-year contract starts in Season 2. You keep the job through the
+  contract's final season, including any earned extensions.
 - Each full season earns only its highest extension: winning season or playoff berth +1, quarterfinals +2, semifinals +3,
   final +4, or championship +5. Follow owner feedback in GM Records.
 - Progress autosaves in the same browser and site address. Refresh to resume;

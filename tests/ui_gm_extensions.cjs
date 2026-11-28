@@ -37,7 +37,7 @@ async function checks(){
  assert.equal(status([{...old,gmExtensionRules:2}],2).end,5);
  assert.equal(status([{...old,season:1,playoffFinish:'Champions',gmExtensionRules:2}],2,null,2).end,5,'Intro season remains extension-free');
  const missed=Array.from({length:4},(_,i)=>({season:i+1,playoffFinish:'Missed playoffs',wins:9,losses:8,ties:0,gmExtensionRules:2}));
- assert.equal(status(missed,5).reason,'deadline');
+ assert.equal(status(missed,5).remaining,4,'Each winning season extends the deal even without a playoff berth');
  assert.equal(status([...missed.slice(0,3),{...old,season:4,gmExtensionRules:2}],5).fired,false);
  assert.match(q(p,'#contract-rules').textContent,/playoffs \+1 year; quarterfinals \+2; semifinals \+3; final \+4; championship \+5/);
  p.dom.window.close();
@@ -70,6 +70,6 @@ async function checks(){
  for(const bad of [0,3,true,'2',null]){
   p=page({...checkpoint(wildLoser),gmExtensionRules:bad});await until(()=>/could not be read/.test(q(p,'#save-status').textContent));assert.equal(save(p).gmExtensionRules,bad);p.dom.window.close();
  }
- console.log('GM milestone extensions passed: all five awards, live rounds, byes, elimination, no stacking, ties, intro/deadline rules, historical credit, migration, rollover, invalid saves and reload idempotence.');
+ console.log('GM milestone extensions passed: all five awards, live rounds, byes, elimination, no stacking, ties, intro grace period, historical credit, migration, rollover, invalid saves and reload idempotence.');
 }
 (async()=>{const server=spawn(process.env.PYTHON||'python',['-m','uvicorn','app.main:app','--host','127.0.0.1','--port','8802'],{cwd:root,stdio:['ignore','pipe','pipe']});let logs='';server.stdout.on('data',d=>logs+=d);server.stderr.on('data',d=>logs+=d);try{for(let i=0;;i++){if(server.exitCode!==null)throw Error(logs);try{if((await fetch(base+'/api/teams')).ok)break;}catch{}if(i===100)throw Error(logs);await new Promise(r=>setTimeout(r,100));}await checks();}finally{server.kill();}})().catch(e=>{console.error(e);process.exitCode=1;});

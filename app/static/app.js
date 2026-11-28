@@ -410,18 +410,12 @@ function gmExtensionReward(entry) {
 
 // Contract state is derived from completed seasons, never incremented by a render or reload.
 function contractStatus(history, season, current = null, startSeason = 1, gmExtensionRules = 1) {
-  let end = startSeason + 3, appeared = false, reward = 0, last = null;
+  let end = startSeason + 3, reward = 0, last = null;
   const completed = [...history];
   if (current?.complete) completed.push({ season, ...current, gmExtensionRules });
   for (const entry of completed) {
     if (entry.season < startSeason) continue;
-    const qualified = entry.qualified ?? entry.playoffFinish !== "Missed playoffs";
-    appeared ||= qualified;
     reward = gmExtensionReward(entry);
-    // The opening playoff deadline takes priority over extensions earned for winning records.
-    if (entry.season >= startSeason + 3 && !appeared) {
-      return { end, remaining: 0, fired: true, reason: "deadline", reward: 0, last: entry };
-    }
     end += reward;
     last = entry;
     if (end <= entry.season) return { end, remaining: 0, fired: true, reason: "expired", reward, last };
@@ -450,11 +444,14 @@ function renderContract() {
   if (!activeContracts) return;
   const state = currentContract();
   const intro = activeCareerStartWeek === 17 && activeSeason === 1;
-  document.querySelector("#contract-rules").textContent = activeCareerStartWeek === 17
-    ? "Season 1 is introductory: it uses no contract year and earns no extension. Reach the playoffs at least once in Seasons 2–5 or lose the job. Each full season earns only the highest reward: championship +5 years; otherwise playoffs +2; otherwise a winning record +1; otherwise no extension. Extensions add to the contract. After the opening deadline, an expired contract ends your career."
-    : "Make the playoffs at least once in your first four seasons or lose the job, even if winning records earn extensions. Each season earns only the highest reward: championship +5 years; otherwise playoffs +2; otherwise a winning record +1; otherwise no extension. Extensions add to the contract. After the opening deadline, an expired contract ends your career.";
-  if (activeGmExtensionRules >= 2) document.querySelector("#contract-rules").textContent =
-    `${activeCareerStartWeek === 17 ? "Season 1 uses no contract year or extension. Reach the playoffs in Seasons 2–5." : "Reach the playoffs in your first four seasons."} Highest extension per season: winning record or playoffs +1 year; quarterfinals +2; semifinals +3; final +4; championship +5. Extensions add to the contract; an expired contract ends your career.`;
+  const initialTerm = activeCareerStartWeek === 17
+    ? "Your four-year contract starts in Season 2. Season 1 uses no contract year and earns no extension."
+    : "Your contract starts with four years.";
+  const awards = activeGmExtensionRules >= 2
+    ? "Highest extension per season: winning record or playoffs +1 year; quarterfinals +2; semifinals +3; final +4; championship +5."
+    : "Highest extension per season: winning record +1 year; playoffs +2; championship +5.";
+  document.querySelector("#contract-rules").textContent =
+    `${initialTerm} ${awards} Your career ends when the contract expires, including any earned extensions.`;
   const status = document.querySelector("#contract-status");
   const feedback = document.querySelector("#owner-feedback");
   status.textContent = state.fired ? "Fired · Career over"
@@ -463,9 +460,7 @@ function renderContract() {
   if (intro) {
     feedback.textContent = "You're hired as General Manager on a four-year contract covering Seasons 2–5! This introductory season uses no contract year and earns no extension. Learn your team in Week 17, then build through your first draft. The owner will evaluate your four full seasons starting next year.";
   } else if (state.fired) {
-    feedback.textContent = state.reason === "deadline"
-      ? `The owner has fired you: the team failed to make the playoffs in your ${activeCareerStartWeek === 17 ? "first four full contract seasons" : "first four seasons"}. Your career is over. You can review your team and records or start a new career.`
-      : "The owner has not renewed your contract. You have been fired and your career is over. You can review your team and records or start a new career.";
+    feedback.textContent = "The owner has not renewed your contract. You have been fired and your career is over. You can review your team and records or start a new career.";
     simulateButton.disabled = true;
     simulateButton.textContent = "Career over";
     playoffsStart.hidden = true;
@@ -476,8 +471,8 @@ function renderContract() {
     manageRoster.hidden = true;
   } else if (!state.last) {
     feedback.textContent = activeCareerStartWeek === 17
-      ? "Your first full contract season begins. The owner expects improvement: reach the playoffs at least once in Seasons 2–5 or be fired. Build a contender to earn more time."
-      : "You're hired as General Manager on a four-year contract! The owner expects improvement: reach the playoffs at least once in your first four seasons or be fired. Build a contender to earn more time.";
+      ? "Your first full contract season begins. Winning seasons and playoff runs earn more time on your contract."
+      : "You're hired as General Manager on a four-year contract! Winning seasons and playoff runs earn more time on your contract.";
   } else {
     const qualified = state.last.qualified ?? state.last.playoffFinish !== "Missed playoffs";
     const champion = state.last.champion ?? state.last.playoffFinish === "Champions";
