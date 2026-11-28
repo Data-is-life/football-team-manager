@@ -83,9 +83,9 @@ async function checks(){
   const nearby=q(p,`#roster-groups [data-player-id="${neighborId}"]`);
   if(index!==2)assert.equal(nearby.getBoundingClientRect().top,expectedTop,'Remaining row stays at the release location');
   assert.equal(nearby.closest('.roster-group').querySelector('.roster-rating-wrap').scrollLeft,120);
-  assert.notEqual(p.d.activeElement.id,'roster-title');
   const nextDrop=nearby.querySelector('[data-drop-id]');
-  if(index!==2)assert.equal(p.d.activeElement,nextDrop.disabled?nearby.closest('.roster-group').querySelector('summary'):nextDrop);
+  if(index===2)assert.equal(p.d.activeElement,q(p,'#roster-title'),'Explicit page navigation focuses the roster heading');
+  else assert.equal(p.d.activeElement,nextDrop.disabled?nearby.closest('.roster-group').querySelector('summary'):nextDrop);
   assert.equal(p.d.querySelectorAll('.cut-confirmation-row').length,0);
   const remaining=3-index;
   const message=remaining?`Drop ${remaining} more ${remaining===1?'player':'players'} to continue.`:'No more cuts needed. Ready for next season.';

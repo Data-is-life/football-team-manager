@@ -39,6 +39,9 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 @app.get("/", include_in_schema=False)
+@app.get("/schedule", include_in_schema=False)
+@app.get("/roster", include_in_schema=False)
+@app.get("/players/{player_id}", include_in_schema=False)
 def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
