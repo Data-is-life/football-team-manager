@@ -89,7 +89,13 @@ async function checks(){
  assert.equal(status(extended,8,null,2).reason,'expired');
  const misses=[2,3,4].map(season=>({season,playoffFinish:'Missed playoffs',wins:9,losses:8,ties:0}));
  assert.equal(status([intro,...misses],5,null,2).fired,false);
- assert.equal(status([intro,...misses,{...misses[0],season:5}],6,null,2).reason,'deadline','Intro playoffs cannot satisfy the full-season deadline');
+ assert.equal(status([intro,...misses,{...misses[0],season:5}],6,null,2).remaining,4,'Only full-season awards extend the contract past Season 5');
+ const losingSeasons=[2,3,4,5].map(season=>({season,playoffFinish:'Missed playoffs',wins:6,losses:11}));
+ assert.equal(status([intro,...losingSeasons],6,null,2).reason,'expired','Intro playoff results do not extend the term');
+ const seasonFive=status([intro,...losingSeasons.slice(0,3)],5,
+  {complete:true,qualified:false,wins:9,losses:8},2,2);
+ assert.equal(seasonFive.fired,false);
+ assert.equal(seasonFive.end,6,'A winning Season 5 extends the initial term even without playoffs');
  assert.equal(status([intro,...misses,{...misses[0],season:5,playoffFinish:'Lost in Wild Card'}],6,null,2).fired,false);
  p.dom.window.close();p=await restore(inherited);assert.equal(q(p,'#gm-regular').textContent,'0–0–0');assert.equal(q(p,'#simulate-button').textContent,'Simulate Week 17');assert.equal(raw(p),JSON.stringify(inherited));
  assert.equal(q(p,'#starter-form'),null);assert.deepEqual(save(p).lineupChanges,[]);
@@ -229,7 +235,7 @@ async function checks(){
  const rivals=p.state.lastWeek.standings.groups.flatMap(g=>g.teams).filter(r=>r.team.id!=='seattle');
  assert.equal(rivals.reduce((sum,r)=>sum+r.ratings.offense,0)/rivals.length,75);
  assert.equal(rivals.reduce((sum,r)=>sum+r.ratings.defense,0)/rivals.length,75);p.dom.window.close();
- // Legacy careers keep Week 1 and their original four-year deadline after autosave.
+ // Legacy careers keep Week 1 and their original contract start after autosave.
  const old={version:13,contracts:true,lineupChanges:[],teamId:'seattle',runSeed:1234,season:1,week:0,playoffRound:null,lineupRules:6,developmentStart:1,rebuildTeam:'seattle',priorStandings:{},history:[],career:[],draftChoices:null,dropped:[]};
  p=await restore(old);assert.equal(p.d.querySelectorAll('#roster-groups .roster-player').length,38);assert.match(q(p,'#roster-limit-note').textContent,/maximum: 38/);assert.equal(q(p,'#simulate-button').textContent,'Simulate Week 1');assert.match(q(p,'#contract-status').textContent,/Season 4/);assert.equal(q(p,'#career-start-note').hidden,true);
  q(p,'#simulate-button').click();await until(()=>save(p).week===1&&!q(p,'#simulate-button').disabled);assert.equal(save(p).careerStartWeek,1);assert.equal(save(p).version,41);

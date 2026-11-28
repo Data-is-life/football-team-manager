@@ -40,8 +40,12 @@ async function checks(){
  assert.equal(status([],1,{complete:true,qualified:true,champion:false,wins:12,losses:5}).end,6,'Playoffs earn two total, not three');
  assert.equal(status([],1,{complete:true,qualified:true,champion:true,wins:12,losses:5}).end,9,'Championship earns five total, not eight');
  const miss=Array.from({length:4},(_,i)=>entry(i+1,'Missed playoffs',9,8));
- assert.equal(status(miss.slice(0,3),4).fired,false);assert.equal(status(miss,5).reason,'deadline','Winning extensions cannot bypass four-year playoff deadline');
- assert.equal(status([...miss.slice(0,3),entry(4,'Lost in Wild Card')],5).fired,false,'First playoff appearance in year four meets the deadline');
+ assert.equal(status(miss,5).remaining,4,'Winning extensions count without a playoff appearance');
+ const losing=miss.map(e=>entry(e.season));
+ assert.equal(status(losing,5).reason,'expired','The initial term expires without an extension');
+ const lastYearWin=status(losing.slice(0,3),4,{complete:true,qualified:false,wins:9,losses:8});
+ assert.equal(lastYearWin.fired,false,'Apply a winning record extension before checking expiration');
+ assert.equal(lastYearWin.remaining,1);
  const long=[entry(1,'Lost in Wild Card'),...Array.from({length:4},(_,i)=>entry(i+2))];
  assert.equal(status(long,6).remaining,1);assert.equal(status([...long,entry(6)],7).reason,'expired');
  assert.equal(status([...long,entry(6,'Missed playoffs',9,8)],7).fired,false,'Winning extension can save an expiring contract');
@@ -77,13 +81,13 @@ async function checks(){
  assert.equal(q(p,'#owner-update').hidden,false);assert.match(q(p,'#owner-update-text').textContent,/pleased.*2-year extension/);
  q(p,'#owner-update-dismiss').click();q(p,'#playoff-simulate').click();await until(()=>save(p).playoffRound===2);
  assert.equal(q(p,'#owner-update').hidden,true,'Following the league cannot repeat a dismissed update');p.dom.window.close();
- // Real current-year outcomes paired with prior history exercise both firing paths on restore.
- for(const [year,history,reason] of [[4,miss.slice(0,3),'first four seasons'],[6,long,'not renewed']]){
+ // Real current-year outcomes exercise expiration at the original and extended end dates.
+ for(const [year,history] of [[4,losing.slice(0,3)],[6,long]]){
   const encoded=encodeURIComponent(JSON.stringify(ranks));
   const result=await api(`/api/season/seattle/week/17?season=${year}&run_seed=1234&prior_standings=${encoded}`);
   const nonqual=result.standings.groups.flatMap(g=>g.teams).find(row=>!result.standings.playoff_race.some(f=>f.team.id===row.team.id)&&row.wins<=row.losses).team.id;
   const dead=checkpoint(nonqual,year,history,ranks);p=await restore(dead);
-  assert.match(q(p,'#contract-status').textContent,/Fired.*Career over/);assert.match(q(p,'#owner-feedback').textContent,new RegExp(reason));
+  assert.match(q(p,'#contract-status').textContent,/Fired.*Career over/);assert.match(q(p,'#owner-feedback').textContent,/not renewed/);
   assert.equal(q(p,'#simulate-button').disabled,true);for(const action of ['simulate-button','simulate-season','stop-season','playoffs-start','playoff-simulate','draft-button','next-season','manage-roster'])assert.equal(q(p,'#'+action).hidden,true);assert.equal(q(p,'#playoffs-start').hidden,true);assert.equal(q(p,'#next-season').hidden,true);
   assert.equal(q(p,'#owner-update').hidden,false);assert.match(q(p,'#owner-update-text').textContent,/fired.*career is over/);assert.equal(q(p,'#owner-update-dismiss').hidden,true);
   q(p,'#owner-update-dismiss').click();assert.equal(q(p,'#owner-update').hidden,false,'Terminal career status cannot be hidden');
@@ -95,10 +99,18 @@ async function checks(){
  const bad={...checkpoint('seattle'),contracts:'yes'};p=page(bad);await until(()=>/could not be read/.test(q(p,'#save-status').textContent));assert.equal(raw(p),JSON.stringify(bad));p.dom.window.close();
  for(const value of [-1,2,true,'1']){const badNotice={...checkpoint('seattle'),ownerUpdateDismissed:value};p=page(badNotice);await until(()=>/could not be read/.test(q(p,'#save-status').textContent));assert.equal(raw(p),JSON.stringify(badNotice));p.dom.window.close();}
  // Starting over after firing clears old history, warnings, contract expiry, and records.
- const dead=checkpoint(missed,4,miss.slice(0,3),ranks);p=await restore(dead);
+ const fourthMiss=fourth.standings.groups.flatMap(g=>g.teams)
+  .find(row=>!fourth.standings.playoff_race.some(f=>f.team.id===row.team.id)&&row.wins<=row.losses).team.id;
+ const renewed=checkpoint(fourthMiss,4,miss.slice(0,3),ranks);
+ p=await restore(renewed);
+ assert.match(q(p,'#contract-status').textContent,/3 years remaining.*Season 7/);
+ assert.equal(q(p,'#playoffs-start').hidden,false);
+ assert.equal(raw(p),JSON.stringify(renewed));
+ p.dom.window.close();
+ const dead=checkpoint(fourthMiss,4,losing.slice(0,3),ranks);p=await restore(dead);
  q(p,'#change-team-button').click();q(p,'#team-select').value='seattle';q(p,'#team-form').dispatchEvent(new p.w.Event('submit',{bubbles:true,cancelable:true}));
  await until(()=>save(p).season===1&&save(p).week===16);assert.equal(save(p).contracts,true);assert.equal(save(p).version,61);assert.equal(save(p).history.length,0);assert.equal(save(p).ownerUpdateDismissed,0);assert.equal(q(p,'#owner-update').hidden,true);
  assert.match(q(p,'#owner-feedback').textContent,/hired.*four-year/);assert.match(q(p,'#contract-status').textContent,/4 years remaining.*Season 5/);assert.equal(q(p,'#simulate-button').disabled,false);p.dom.window.close();
- console.log('GM contract checks passed: hiring, highest-only rewards, ties, four-year deadline, later expiry, fourth-year qualification, guard enforcement, records after firing, reload idempotence, draft/cuts/season rollover, legacy exemption, invalid-save preservation, and new-career reset.');
+ console.log('GM contract checks passed: hiring, highest-only rewards, ties, extensions without playoffs, expiry, guard enforcement, records after firing, reload idempotence, draft/cuts/season rollover, legacy exemption, invalid-save preservation, and new-career reset.');
 }
 (async()=>{const server=spawn(process.env.PYTHON||'python',['-m','uvicorn','app.main:app','--host','127.0.0.1','--port','8775'],{cwd:root,stdio:['ignore','pipe','pipe']});let logs='';server.stdout.on('data',d=>logs+=d);server.stderr.on('data',d=>logs+=d);try{for(let i=0;;i++){if(server.exitCode!==null)throw new Error(logs);try{if((await fetch(base+'/api/teams')).ok)break}catch{}if(i===100)throw new Error(logs);await new Promise(r=>setTimeout(r,100))}await checks()}finally{server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});
