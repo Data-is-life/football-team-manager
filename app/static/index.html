@@ -46,47 +46,27 @@
 
 
         <section id="schedule-section" class="schedule-section" hidden>
-          <div class="schedule-heading">
+          <header class="career-header">
             <div>
-              <p id="team-group" class="eyebrow"></p>
+              <p class="eyebrow"><span id="team-group"></span> · <span id="career-week"></span></p>
               <h1 id="team-name" tabindex="-1"></h1>
-            </div>
-          </div>
-          <section class="team-home" aria-label="Your team">
-            <div class="team-ratings" aria-label="Team ratings">
-              <div><span class="control-label">Overall</span><strong id="overall-rating"></strong><span class="rating-scale">/ 99</span></div>
-              <div><span class="control-label">Offense</span><strong id="offense-rating"></strong><span class="rating-scale">/ 99</span></div>
-              <div><span class="control-label">Defense</span><strong id="defense-rating"></strong><span class="rating-scale">/ 99</span></div>
             </div>
             <div class="team-actions">
               <button id="manage-roster" class="secondary-button" type="button" hidden>Manage roster</button>
               <button id="change-team-button" class="secondary-button" type="button">Choose another team</button>
             </div>
-          </section>
+          </header>
 
-          <div class="week-control">
-            <div>
-              <span class="control-label">Regular-season record</span>
-              <strong id="season-record">0–0</strong>
-            </div>
-            <div class="season-actions">
-              <button id="simulate-button" type="button">Simulate Week 1</button>
-              <details id="simulation-more" class="simulation-more" hidden>
-                <summary>More actions</summary>
-                <button id="simulate-season" class="secondary-button" type="button" aria-haspopup="dialog" aria-controls="season-confirm-dialog">Simulate Season</button>
-              </details>
-              <button id="stop-season" type="button" hidden>Stop after this week</button>
-              <button id="playoffs-start" type="button" hidden>View playoffs</button>
-              <button id="playoff-simulate" type="button" hidden></button>
-              <button id="draft-button" type="button" hidden>Start draft</button>
-              <button id="training-camp-button" type="button" hidden>Start training camp</button>
-              <button id="meet-payroll-floor" type="button" hidden>Meet payroll minimum</button>
-              <section id="floor-confirmation" role="group" aria-label="Confirm payroll minimum adjustment" hidden><p id="floor-confirm-text"></p><button id="floor-confirm" type="button">Confirm salary increase</button><button id="floor-cancel" class="secondary-button" type="button">Cancel</button></section>
-              <button id="next-season" type="button" hidden></button>
-            </div>
+          <div class="season-actions career-phase-actions">
+            <button id="stop-season" type="button" hidden>Stop after this week</button>
+            <button id="playoff-simulate" type="button" hidden></button>
+            <button id="draft-button" type="button" hidden>Start draft</button>
+            <button id="training-camp-button" type="button" hidden>Start training camp</button>
+            <button id="meet-payroll-floor" type="button" hidden>Meet payroll minimum</button>
+            <section id="floor-confirmation" role="group" aria-label="Confirm payroll minimum adjustment" hidden><p id="floor-confirm-text"></p><button id="floor-confirm" type="button">Confirm salary increase</button><button id="floor-cancel" class="secondary-button" type="button">Cancel</button></section>
+            <button id="next-season" type="button" hidden></button>
           </div>
           <p id="season-simulation-status" class="roster-note" role="status" aria-atomic="true" hidden></p>
-          <p id="season-status" class="season-status" role="status">Ready for Week 1.</p>
 
           <section id="owner-update" class="owner-update" aria-labelledby="owner-update-title" hidden>
             <h2 id="owner-update-title">Season-end owner update</h2>
@@ -103,11 +83,11 @@
             <button id="welcome-help" class="secondary-button" type="button">Read How to Play</button>
           </section>
           <div class="view-tabs" role="tablist" aria-label="Team and league views">
-            <button id="view-roster" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-roster" tabindex="-1">Roster</button>
+            <a id="view-roster" class="view-tab" href="/roster" role="tab" aria-selected="false" aria-controls="panel-roster" tabindex="-1">Roster</a>
             <button id="view-free-agency" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-free-agency" tabindex="-1" hidden>Free Agency</button>
             <button id="view-trades" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-trades" tabindex="-1" hidden>Trades</button>
             <button id="view-game" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-game" tabindex="-1">Game Stats</button>
-            <button id="view-schedule" class="view-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-schedule" tabindex="0">Schedule</button>
+            <a id="view-schedule" class="view-tab" href="/schedule" role="tab" aria-selected="true" aria-controls="panel-schedule" tabindex="0">Schedule</a>
             <button id="view-standings" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-standings" tabindex="-1">Standings</button>
             <button id="view-rankings" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-rankings" tabindex="-1">Rankings</button>
             <button id="view-league" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-league" tabindex="-1">League Results</button>
@@ -306,20 +286,33 @@
             </section>
           </div>
           <div id="panel-schedule" class="view-panel" role="tabpanel" aria-labelledby="view-schedule" tabindex="0">
-            <div class="schedule-heading schedule-formula">
+            <h2 id="schedule-title" tabindex="-1">Schedule</h2>
+            <div class="week-control">
               <div>
-                <p class="eyebrow">Your season</p>
-                <h2>Schedule</h2>
+                <span class="control-label">Regular-season record</span>
+                <strong id="season-record">0–0</strong>
               </div>
-
+              <div class="season-actions">
+                <button id="simulate-button" type="button">Simulate Week 1</button>
+                <details id="simulation-more" class="simulation-more" hidden>
+                  <summary>More actions</summary>
+                  <button id="simulate-season" class="secondary-button" type="button" aria-haspopup="dialog" aria-controls="season-confirm-dialog">Simulate Season</button>
+                </details>
+                <button id="playoffs-start" type="button" hidden>View playoffs</button>
+              </div>
             </div>
-
-<ol id="schedule" class="schedule-list" role="list" aria-label="Regular season schedule"></ol>
+            <p id="season-status" class="season-status" role="status">Ready for Week 1.</p>
+            <ol id="schedule" class="schedule-list" role="list" aria-label="Regular season schedule"></ol>
           </div>
           <div id="panel-roster" class="view-panel" role="tabpanel" aria-labelledby="view-roster" tabindex="0" hidden>
             <section id="roster-section" class="roster-section" aria-labelledby="roster-title">
               <p class="eyebrow">Your players</p>
               <h2 id="roster-title" tabindex="-1">Roster</h2>
+              <div class="team-ratings" aria-label="Team ratings">
+                <div><span class="control-label">Overall</span><strong id="overall-rating"></strong><span class="rating-scale">/ 99</span></div>
+                <div><span class="control-label">Offense</span><strong id="offense-rating"></strong><span class="rating-scale">/ 99</span></div>
+                <div><span class="control-label">Defense</span><strong id="defense-rating"></strong><span class="rating-scale">/ 99</span></div>
+              </div>
               <section id="own-signing" hidden aria-labelledby="own-signing-title">
                 <h3 id="own-signing-title">Sign your own players</h3>
                 <p id="own-signing-status" role="status"></p>
@@ -464,6 +457,32 @@
               <section id="your-playoff-game" class="your-playoff-game" hidden aria-label="Your playoff game"></section>
             </section>
           </div>
+          <section id="player-overview" class="view-panel player-overview" aria-labelledby="player-overview-name" hidden>
+            <div class="scout-heading">
+              <h2 id="player-overview-name" tabindex="-1">Player overview</h2>
+              <a id="player-overview-return" href="/roster">Back to roster</a>
+            </div>
+            <p id="player-overview-unavailable" hidden>This player is unavailable in your current career.</p>
+            <div id="player-overview-content">
+              <dl class="player-overview-details">
+                <div><dt>Position</dt><dd id="player-overview-position"></dd></div>
+                <div><dt>Age</dt><dd id="player-overview-age"></dd></div>
+                <div><dt>Height</dt><dd id="player-overview-height"></dd></div>
+                <div><dt>Weight</dt><dd id="player-overview-weight"></dd></div>
+                <div><dt>Current rating</dt><dd id="player-overview-current"></dd></div>
+                <div><dt>Potential rating</dt><dd id="player-overview-potential"></dd></div>
+                <div><dt>Draft position</dt><dd id="player-overview-draft"></dd></div>
+              </dl>
+              <h3 id="player-contract-title">Contract</h3>
+              <p id="player-contract-summary"></p>
+              <div id="player-contract-table" class="table-wrap" tabindex="0" role="region" aria-labelledby="player-contract-title">
+                <table aria-label="Salary by season">
+                  <thead><tr><th scope="col">Season</th><th scope="col">Status</th><th scope="col">Deal seasons</th><th scope="col">Salary</th></tr></thead>
+                  <tbody id="player-contract-rows"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
         </section>
       </section>
     </main>
@@ -473,29 +492,6 @@
       <div class="season-confirm-actions">
         <button id="season-confirm-cancel" class="secondary-button" type="button" autofocus>Cancel</button>
         <button id="season-confirm-start" type="button">Simulate games</button>
-      </div>
-    </dialog>
-    <dialog id="player-overview" class="team-roster-dialog player-overview" aria-labelledby="player-overview-name">
-      <div class="scout-heading">
-        <h2 id="player-overview-name">Player overview</h2>
-        <button id="player-overview-close" class="secondary-button" type="button" autofocus>Close profile</button>
-      </div>
-      <dl class="player-overview-details">
-        <div><dt>Position</dt><dd id="player-overview-position"></dd></div>
-        <div><dt>Age</dt><dd id="player-overview-age"></dd></div>
-        <div><dt>Height</dt><dd id="player-overview-height"></dd></div>
-        <div><dt>Weight</dt><dd id="player-overview-weight"></dd></div>
-        <div><dt>Current rating</dt><dd id="player-overview-current"></dd></div>
-        <div><dt>Potential rating</dt><dd id="player-overview-potential"></dd></div>
-        <div><dt>Draft position</dt><dd id="player-overview-draft"></dd></div>
-      </dl>
-      <h3 id="player-contract-title">Contract</h3>
-      <p id="player-contract-summary"></p>
-      <div id="player-contract-table" class="table-wrap" tabindex="0" role="region" aria-labelledby="player-contract-title">
-        <table aria-label="Salary by season">
-          <thead><tr><th scope="col">Season</th><th scope="col">Status</th><th scope="col">Deal seasons</th><th scope="col">Salary</th></tr></thead>
-          <tbody id="player-contract-rows"></tbody>
-        </table>
       </div>
     </dialog>
     <dialog id="team-roster-dialog" class="team-roster-dialog" aria-labelledby="scout-title">

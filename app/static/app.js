@@ -687,6 +687,7 @@ async function resumeProgress() {
     if (freeAgencyState && !freeAgencyState.complete) activateView("free-agency");
     if (tradingState) activateView("roster");
     else if(ownSigningState&&!ownSigningState.complete)activateView("roster");
+    restoreCareerLocation();
     select.value = save.teamId;
     storeLeagueCheckpoint(profile.checkpoint);
     saveStatus.textContent = "Saved progress restored. Autosave is on in this browser.";
@@ -920,20 +921,70 @@ function renderRankings(rows = teamRankings) {
   }));
 }
 
-function activateView(id, { focus = false } = {}) {
+const careerPagePaths = { schedule: "/schedule", roster: "/roster" };
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+function setCareerLocation(view, { navigation, playerId, fromRoster }) {
+  // Keep existing views in browser history until they get dedicated URLs.
+  const path = view === "player" ? playerProfilePath(playerId) : careerPagePaths[view] ?? "/";
+  if (location.pathname === path && history.state?.careerView === view) return;
+  const state = { careerView: view, ...(fromRoster ? { fromRoster: true } : {}) };
+  if (navigation === "push") history.pushState(state, "", path);
+  else history.replaceState(state, "", path);
+}
+
+function restoreCareerLocation({ popped = false } = {}) {
+  const dedicatedView = Object.keys(careerPagePaths).find(view => careerPagePaths[view] === location.pathname);
+  const player = /^\/players\/([a-z0-9-]+)$/i.exec(location.pathname);
+  const savedView = history.state?.careerView;
+  const otherView = popped && viewTabs.some(tab => tab.id === `view-${savedView}` && !tab.hidden)
+    ? savedView : null;
+  const view = player ? "player" : dedicatedView ?? otherView
+    ?? (popped ? "roster" : scheduleSection.dataset.view);
+  if (!view) return;
+  activateView(view, { playerId: player?.[1], navigation: popped ? "pop" : "replace" });
+  if (popped || player) focusCareerPage();
+}
+
+function focusCareerPage() {
+  const view = scheduleSection.dataset.view;
+  const returnId = view === "roster" && history.state?.rosterPlayer;
+  const link = returnId && [...document.querySelectorAll("#roster-groups .player-profile-link")]
+    .find(item => item.pathname === playerProfilePath(returnId)
+      && !item.closest("[hidden]") && item.closest("details").open);
+  const heading = document.getElementById(view === "player" ? "player-overview-name" : `${view}-title`);
+  (link || heading || document.getElementById(`view-${view}`))?.focus({ preventScroll: true });
+  const top = view === "roster" ? history.state?.rosterScroll ?? 0 : 0;
+  if (window.scrollY !== top) window.scrollTo({ top, behavior: "instant" });
+}
+
+window.addEventListener("popstate", () => {
+  if (activeTeamId && !restoring) restoreCareerLocation({ popped: true });
+});
+
+function activateView(id, { focus = false, navigation = "auto", playerId, fromRoster } = {}) {
   if (id === "draft" && !draftNavigationAvailable()) return;
   if (id === "free-agency" && (!freeAgencyState || (freeAgencyState.complete && activeLineupRules<48))) return;
   if (id === "trades") return; // Trading is temporarily paused in the interface.
   if (id === "help") renderHelp();
+  scheduleSection.dataset.view = id;
+  playerOverview.hidden = id !== "player";
+  if (id === "player") renderPlayerOverview(playerId);
+  const pageName = id === "player" ? document.querySelector("#player-overview-name").textContent
+    : document.getElementById(`view-${id}`).textContent;
+  document.title = `${pageName} · Arcade League`;
   for (const tab of viewTabs) {
     const selected = tab.id === `view-${id}`;
     tab.setAttribute("aria-selected", String(selected));
-    tab.tabIndex = selected ? 0 : -1;
+    tab.tabIndex = selected || (id === "player" && tab.id === "view-roster") ? 0 : -1;
     document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
     if (selected && focus) {
       tab.focus({ preventScroll: true });
       tab.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
+  }
+  if (navigation !== "pop" && !(navigation === "auto" && restoring)) {
+    setCareerLocation(id, { navigation, playerId, fromRoster });
   }
   if (id === "draft") {
     if (!draftState && !draftBusy) loadDraft();
@@ -942,17 +993,23 @@ function activateView(id, { focus = false } = {}) {
 }
 
 viewTabs.forEach(tab => {
-  tab.addEventListener("click", () => activateView(tab.id.slice(5)));
+  const view = tab.id.slice(5);
+  tab.addEventListener("click", event => {
+    if (!followCareerLink(event)) return;
+    activateView(view, { navigation: "push" });
+    if (careerPagePaths[view]) focusCareerPage();
+  });
   tab.addEventListener("keydown", event => {
     const tabs = viewTabs.filter(item => !item.hidden), index = tabs.indexOf(tab);
     let next;
-    if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+    if (event.key === " " && tab.matches("a")) next = index;
+    else if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
     else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = tabs.length - 1;
     else return;
     event.preventDefault();
-    activateView(tabs[next].id.slice(5), { focus: true });
+    activateView(tabs[next].id.slice(5), { focus: true, navigation: "push" });
   });
 });
 function showError(message) {
@@ -1072,18 +1129,31 @@ function addSalaryCell(row, contract) {
   row.append(cell);
 }
 
-function addPlayerProfileButton(cell, player) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "player-profile-button";
-  button.textContent = player.name;
-  button.setAttribute("aria-haspopup", "dialog");
-  button.setAttribute("aria-controls", playerOverview.id);
-  button.addEventListener("click", () => {
-    button.focus({ preventScroll: true });
-    showPlayerOverview(player);
+function followCareerLink(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey
+      || event.shiftKey || event.altKey) return false;
+  event.preventDefault();
+  return true;
+}
+
+function playerProfilePath(id) {
+  return `/players/${encodeURIComponent(id)}`;
+}
+
+function addPlayerProfileLink(cell, player) {
+  const link = document.createElement("a");
+  link.className = "player-profile-link";
+  link.href = playerProfilePath(player.id);
+  link.textContent = player.name;
+  link.addEventListener("click", event => {
+    if (!followCareerLink(event)) return;
+    history.replaceState({
+      careerView: "roster", rosterPlayer: player.id, rosterScroll: window.scrollY,
+    }, "", careerPagePaths.roster);
+    activateView("player", { navigation: "push", playerId: player.id, fromRoster: true });
+    focusCareerPage();
   });
-  cell.replaceChildren(button);
+  cell.replaceChildren(link);
 }
 
 function readPlayerContractHistory(save) {
@@ -1116,7 +1186,15 @@ function recordSeasonContracts(season, history) {
   return contracts.length ? [...history, { season, contracts }] : history;
 }
 
-function showPlayerOverview(player) {
+function renderPlayerOverview(playerId) {
+  const player = rosterProfile.roster.find(item => item.id === playerId)
+    ?? seasonRetirees.find(item => item.id === playerId);
+  document.querySelector("#player-overview-unavailable").hidden = Boolean(player);
+  document.querySelector("#player-overview-content").hidden = !player;
+  if (!player) {
+    document.querySelector("#player-overview-name").textContent = "Player unavailable";
+    return;
+  }
   const terms = player.contract ?? player.contract_offer;
   const pick = player.draft_pick ?? terms?.overall_pick;
   const draftPosition = pick ? `Round ${Math.ceil(pick / 30)} · #${pick} overall`
@@ -1168,11 +1246,16 @@ function showPlayerOverview(player) {
   }
   document.querySelector("#player-contract-summary").textContent = summary;
   document.querySelector("#player-contract-table").hidden = rows.length === 0;
-  playerOverview.showModal();
-  document.querySelector("#player-overview-close").focus();
 }
 
-document.querySelector("#player-overview-close").addEventListener("click", () => playerOverview.close());
+document.querySelector("#player-overview-return").addEventListener("click", event => {
+  if (!followCareerLink(event)) return;
+  if (history.state?.fromRoster) history.back();
+  else {
+    activateView("roster");
+    focusCareerPage();
+  }
+});
 
 function createRosterGroups(profile, includeStats = true) {
   return profile.roster_rules.map((rule) => {
@@ -1208,7 +1291,7 @@ function createRosterGroups(profile, includeStats = true) {
         cell.textContent = value;
         row.append(cell);
       }
-      if (includeStats) addPlayerProfileButton(row.children[1], player);
+      if (includeStats) addPlayerProfileLink(row.children[1], player);
       if (profile.lineup_rules >= 15) addSalaryCell(row, player.contract ?? player.contract_offer);
       addRookieBadge(row.children[1], player);
       addFreeAgentBadge(row.children[1], player);
@@ -1417,7 +1500,7 @@ function renderRosterStats() {
         cell.textContent = value;
         row.append(cell);
       }
-      addPlayerProfileButton(row.children[1], player);
+      addPlayerProfileLink(row.children[1], player);
       addRookieBadge(row.children[1], player);
       addFreeAgentBadge(row.children[1], player);
       addRetirementBadge(row.children[1], player);
@@ -1448,6 +1531,9 @@ function draftNavigationAvailable() {
 }
 
 function updatePhaseActions() {
+  document.querySelector("#career-week").textContent = currentWeek < 17
+    ? `Week ${currentWeek + 1}`
+    : playoffState?.postseason_complete ? "Offseason" : "Postseason";
   leadersButton.hidden = !LEAGUE_LEADERS_ENABLED;
   leadersButton.disabled = !LEAGUE_LEADERS_ENABLED || !activeTeamId || weekSimulationBusy || advancingSeason || restoring;
   const draftingStarted = activeDraftChoices !== null;
@@ -1511,7 +1597,6 @@ function renderSchedule(data, runSeed, { priorStandings = {}, history = [], care
   simulationMore.open = false;
   clearLeaders();
   if (rosterDialog.open) rosterDialog.close();
-  if (playerOverview.open) playerOverview.close();
   weekSimulationBusy = false;
   seasonSimulationActive = false;
   stopSeasonRequested = false;
