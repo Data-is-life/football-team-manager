@@ -57,6 +57,22 @@
             </div>
           </header>
 
+          <div class="week-control">
+            <div>
+              <span class="control-label">Regular-season record</span>
+              <strong id="season-record">0–0</strong>
+            </div>
+            <div class="season-actions">
+              <button id="simulate-button" type="button">Simulate Week 1</button>
+              <details id="simulation-more" class="simulation-more" hidden>
+                <summary>More actions</summary>
+                <button id="simulate-season" class="secondary-button" type="button" aria-haspopup="dialog" aria-controls="season-confirm-dialog">Simulate Season</button>
+              </details>
+              <button id="playoffs-start" type="button" hidden>View playoffs</button>
+            </div>
+          </div>
+          <p id="season-status" class="season-status" role="status">Ready for Week 1.</p>
+
           <div class="season-actions career-phase-actions">
             <button id="stop-season" type="button" hidden>Stop after this week</button>
             <button id="playoff-simulate" type="button" hidden></button>
@@ -287,21 +303,6 @@
           </div>
           <div id="panel-schedule" class="view-panel" role="tabpanel" aria-labelledby="view-schedule" tabindex="0">
             <h2 id="schedule-title" tabindex="-1">Schedule</h2>
-            <div class="week-control">
-              <div>
-                <span class="control-label">Regular-season record</span>
-                <strong id="season-record">0–0</strong>
-              </div>
-              <div class="season-actions">
-                <button id="simulate-button" type="button">Simulate Week 1</button>
-                <details id="simulation-more" class="simulation-more" hidden>
-                  <summary>More actions</summary>
-                  <button id="simulate-season" class="secondary-button" type="button" aria-haspopup="dialog" aria-controls="season-confirm-dialog">Simulate Season</button>
-                </details>
-                <button id="playoffs-start" type="button" hidden>View playoffs</button>
-              </div>
-            </div>
-            <p id="season-status" class="season-status" role="status">Ready for Week 1.</p>
             <ol id="schedule" class="schedule-list" role="list" aria-label="Regular season schedule"></ol>
           </div>
           <div id="panel-roster" class="view-panel" role="tabpanel" aria-labelledby="view-roster" tabindex="0" hidden>
