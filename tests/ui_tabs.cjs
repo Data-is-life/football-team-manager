@@ -136,7 +136,10 @@ async function checkUI() {
     assert.equal(panel.getAttribute('aria-labelledby'),button.id);
     assert.equal(panel.hidden,name!==id);
    }
-   assert.equal(d.querySelector('#simulate-button').closest('[role="tabpanel"]').id,'panel-schedule');
+   const controls=d.querySelector('#simulate-button').closest('.week-control');
+   assert.equal(controls.closest('[hidden]'),null);
+   assert.equal(controls.closest('[role="tabpanel"]'),null);
+   assert.ok(controls.compareDocumentPosition(d.querySelector('.view-tabs'))&w.Node.DOCUMENT_POSITION_FOLLOWING);
    assert.equal(d.querySelector('#overall-rating').closest('[role="tabpanel"]').id,'panel-roster');
    assert.equal(d.querySelector('#playoff-simulate').closest('[role="tabpanel"]'),null);
   }
