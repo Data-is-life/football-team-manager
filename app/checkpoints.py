@@ -1,9 +1,9 @@
 """Portable season-start state. The browser stores the token; the server owns it."""
-import base64
+from base64 import urlsafe_b64encode
 from collections import OrderedDict
 from dataclasses import asdict
 from decimal import Decimal
-import hashlib
+from hashlib import sha256
 import json
 import os
 from threading import Lock
@@ -21,7 +21,7 @@ CHECKPOINT_VERSION = 1
 MAX_TOKEN_LENGTH = 512 * 1024
 MAX_STATE_BYTES = 4 * 1024 * 1024
 _secret = os.environ.get("CAREER_CHECKPOINT_SECRET")
-_cipher = Fernet(base64.urlsafe_b64encode(hashlib.sha256(_secret.encode()).digest())
+_cipher = Fernet(urlsafe_b64encode(sha256(_secret.encode()).digest())
                  if _secret else Fernet.generate_key())
 _restored = OrderedDict()
 _lock = Lock()
@@ -29,14 +29,15 @@ _lock = Lock()
 
 def _binding(career_key):
     canonical = json.dumps(career_key, separators=(",", ":")).encode()
-    return hashlib.sha256(canonical).hexdigest()
+    return sha256(canonical).hexdigest()
 
 
 def encode_checkpoint(career_key, context):
     if type(context) is not SimpleDevelopmentContext:
         return None
     data = asdict(context)
-    data["salary_anchors"] = [(position, str(rating)) for position, rating in context.salary_anchors]
+    data["salary_anchors"] = [
+        (position, str(rating)) for position, rating in context.salary_anchors]
     state = json.dumps([CHECKPOINT_VERSION, _binding(career_key), data],
                        separators=(",", ":")).encode()
     if len(state) > MAX_STATE_BYTES:
@@ -96,7 +97,9 @@ def remember_context(career_key, context):
 
 
 def restored_context(career_key, token=None):
-    """Share a verified context with the week, playoff, and offseason requests."""
+    """
+    Share a verified context with the week, playoff, and offseason requests.
+    """
     context = _decode_checkpoint(career_key, token)
     if context is not None:
         remember_context(career_key, context)
