@@ -148,6 +148,12 @@ th { color: var(--muted); font-weight: 700; }
 }
 .player-overview-details dt { color: var(--muted); font-size: .85rem; }
 .player-overview-details dd { margin: 4px 0 0; font-weight: 700; }
+.player-attribute-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+  gap: 0 20px;
+}
+.player-attribute-groups h4 { margin: 12px 0 8px; }
 .player-overview .table-wrap:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .player-overview table { font-size: .9rem; font-variant-numeric: tabular-nums; }
 .player-overview th:nth-child(2), .player-overview td:nth-child(2) { text-align: left; }

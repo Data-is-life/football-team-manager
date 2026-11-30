@@ -53,6 +53,19 @@ async function checks(){
  assert.equal(profileText('age'),String(rookiePick.player.age));
  assert.equal(profileText('current'),String(rookiePick.player.current_rating));
  assert.equal(profileText('potential'),String(rookiePick.player.potential_rating));
+ const generalKeys=['iq','speed','durability'];
+ const assertAttributes=id=>{
+  const profile=p.state.profile;
+  const player=profile.roster.find(player=>player.id===id);
+  const definitions=profile.roster_rules.find(rule=>rule.position===player.position).attributes;
+  for(const [group,isGeneral] of [['general',true],['position',false]]){
+   const rows=[...p.d.querySelectorAll(`#player-attributes-${group} dl > div`)];
+   assert.deepEqual(rows.map(row=>[row.querySelector('dt').textContent,row.querySelector('dd').textContent]),
+    definitions.filter(({key})=>generalKeys.includes(key)===isGeneral)
+     .map(({key,label})=>[label,String(player.attributes[key])]));
+  }
+ };
+ assertAttributes(rookiePick.player.id);
  assert.match(profileText('height'),/^\d′ \d{1,2}″$/);
  assert.match(profileText('weight'),/^\d{3} lb$/);
  const profileMeasurements=[profileText('height'),profileText('weight')];
@@ -188,6 +201,7 @@ async function checks(){
  assert.equal(p.w.location.pathname,rookiePath);
  assert.equal(q(p,'#player-overview').hidden,false);
  assert.equal(profileText('name'),rookiePick.player.name);
+ assertAttributes(rookiePick.player.id);
  q(p,'#player-overview-return').click();
  assert.equal(p.w.location.pathname,'/roster');
  assert.equal(q(p,'#panel-roster').hidden,false);
