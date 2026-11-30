@@ -1,4 +1,4 @@
-"""Deterministic scouting attributes, reserved for the future game engine."""
+"""Generate seeded player attributes for profiles and simulation."""
 
 from dataclasses import dataclass
 from hashlib import sha256
@@ -20,58 +20,75 @@ POSITION_ATTRIBUTES = {
 ATTRIBUTE_INFO = {
     "iq": (
         "Football IQ",
-        "Reading the game, positioning, and decision-making."),
+        "Reading the game, positioning, and decision-making.",
+    ),
     "speed": (
         "Speed",
-        "Straight-line movement speed."),
+        "Straight-line movement speed.",
+    ),
     "durability": (
         "Durability",
-        "Resistance to injury."),
+        "Resistance to injury.",
+    ),
     "accuracy": (
         "Accuracy",
-        "Placing passes on target."),
+        "Placing passes on target.",
+    ),
     "arm_strength": (
         "Arm Strength",
-        "Throwing power and range."),
+        "Throwing power and range.",
+    ),
     "clutch": (
         "Clutch Factor",
-        "Composure in high-pressure situations."),
+        "Composure in high-pressure situations.",
+    ),
     "catching": (
-        "Catching", 
-        "Securing the ball on a reception."),
+        "Catching",
+        "Securing the ball on a reception.",
+    ),
     "route_running": (
-        "Route Running", 
-        "Running precise routes and creating separation."),
+        "Route Running",
+        "Running precise routes and creating separation.",
+    ),
     "strength": (
-        "Strength", 
-        "Physical power in contact."),
+        "Strength",
+        "Physical power in contact.",
+    ),
     "agility": (
-        "Agility", 
-        "Changing direction and making cuts."),
+        "Agility",
+        "Changing direction and making cuts.",
+    ),
     "ball_security": (
         "Ball Security",
-        "Protecting the ball through contact and avoiding fumbles."),
+        "Protecting the ball through contact and avoiding fumbles.",
+    ),
     "pass_blocking": (
-        "Pass Blocking", 
+        "Pass Blocking",
     "Protecting the passer from pressure."),
     "run_blocking": (
-        "Run Blocking", 
-        "Opening running lanes for the ball carrier."),
+        "Run Blocking",
+        "Opening running lanes for the ball carrier.",
+    ),
     "pass_rush": (
-        "Pass Rush", 
-        "Beating pass protection to pressure the quarterback."),
+        "Pass Rush",
+        "Beating pass protection to pressure the quarterback.",
+    ),
     "tackling": (
-        "Tackling", 
-        "Bringing the ball carrier down."),
+        "Tackling",
+        "Bringing the ball carrier down.",
+    ),
     "coverage": (
-        "Coverage", 
-        "Staying with receivers and defending passes."),
+        "Coverage",
+        "Staying with receivers and defending passes.",
+    ),
     "kick_accuracy": (
-        "Kick Accuracy", 
-        "Placing kicks on target."),
+        "Kick Accuracy",
+        "Placing kicks on target.",
+    ),
     "kick_power": (
-        "Kick Power", 
-        "Kicking range and distance."),
+        "Kick Power",
+        "Kicking range and distance.",
+    ),
 }
 
 
@@ -103,7 +120,7 @@ def attribute_keys(position: str) -> tuple[str, ...]:
 
 def generate_attributes(
     player_id: str, position: str, rating: int, run_seed: int = 0
-    ) -> PlayerAttributes:
+) -> PlayerAttributes:
     values = {}
     for key in attribute_keys(position):
         context = f"{player_id}:attribute:{key}"
