@@ -1181,6 +1181,31 @@ function recordSeasonContracts(season, history) {
   return contracts.length ? [...history, { season, contracts }] : history;
 }
 
+function renderPlayerAttributes(player) {
+  const definitions = rosterProfile.roster_rules
+    .find(rule => rule.position === player.position)?.attributes ?? [];
+  const general = [];
+  const position = [];
+  for (const { key, label } of definitions) {
+    const value = player.attributes?.[key];
+    if (!Number.isFinite(value)) continue;
+    const row = document.createElement("div");
+    const name = document.createElement("dt");
+    name.textContent = label;
+    const rating = document.createElement("dd");
+    rating.textContent = value;
+    row.append(name, rating);
+    const group = ["iq", "speed", "durability"].includes(key) ? general : position;
+    group.push(row);
+  }
+  for (const [id, rows] of [["general", general], ["position", position]]) {
+    const group = document.querySelector(`#player-attributes-${id}`);
+    group.querySelector("dl").replaceChildren(...rows);
+    group.hidden = rows.length === 0;
+  }
+  document.querySelector("#player-attributes").hidden = !general.length && !position.length;
+}
+
 function renderPlayerOverview(playerId) {
   const player = rosterProfile.roster.find(item => item.id === playerId)
     ?? seasonRetirees.find(item => item.id === playerId);
@@ -1210,6 +1235,7 @@ function renderPlayerOverview(playerId) {
   for (const [field, value] of Object.entries(details)) {
     document.querySelector(`#player-overview-${field}`).textContent = value;
   }
+  renderPlayerAttributes(player);
 
   const rows = [];
   for (const { season, contracts } of playerContractHistory) {
