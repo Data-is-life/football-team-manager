@@ -3168,7 +3168,6 @@ function renderFreeAgency() {
   document.querySelector("#fa-pass").hidden=activeLineupRules>=42;
   document.querySelector("#fa-pricing-guide").hidden=activeLineupRules>=42;
   document.querySelector("#fa-flow-guide").textContent=activeLineupRules>=31 ? "Your team picks first each wave. You can sign above 38 players. Review your own players to renew or release expired contracts. Finish advances to roster and payroll review, before training camp and development." : "You pick first each wave. Sign one player or pass, then the other 29 teams act. Waiting lowers prices but risks losing your target. Finish resolves the remaining CPU turns and advances to next season.";
-  if (activeLineupRules>=34) document.querySelector("#fa-flow-guide").textContent += " Players ask more from teams with weaker rosters or losing records. Your team premium stays fixed for this market.";
   if(activeLineupRules>=42)document.querySelector('#fa-flow-guide').textContent='Sign players at fixed asking prices or end free agency. CPU teams can sign players after each signing and when you finish. Only UDFAs, released players and one-season carryovers enter this market. Prices do not fall while you wait. Signings may temporarily exceed 38 players; finalize cuts before starting the season.';
   const panel = document.querySelector("#free-agency");
   const available = Boolean(data && (!data.complete || activeLineupRules>=48));
@@ -3178,10 +3177,9 @@ function renderFreeAgency() {
   panel.hidden = !available;
   if (!available && document.querySelector("#view-free-agency").getAttribute("aria-selected") === "true") activateView("roster");
   if (!data || (data.complete && activeLineupRules<48)) return;
-  const premium = data.destination_premium;
-  const priceNote = activeLineupRules>=42 ? `Fixed asking prices${premium ? ` · Team premium +${(premium.basis_points/100).toFixed(2)}%` : ""}` : premium
-    ? `${data.percent}% wave price · Team premium +${(premium.basis_points/100).toFixed(2)}% (roster +${(premium.strength_basis_points/100).toFixed(2)}%, record +${(premium.record_basis_points/100).toFixed(2)}%)`
-    : `${data.percent}% of normal demand`;
+  const priceNote = activeLineupRules >= 42
+    ? "Fixed asking prices"
+    : `${data.percent}% wave price`;
   document.querySelector("#fa-status").textContent = `${activeLineupRules>=42 ? "Free agency" : `Your turn · Wave ${data.wave}`} · ${priceNote} · Cap space ${faMoney(data.profile.payroll.cap_space)} · ${data.profile.roster.length}/38 players`;
   const sort = document.querySelector("#fa-sort").value;
   const position = document.querySelector("#fa-position").value;

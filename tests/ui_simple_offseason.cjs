@@ -122,7 +122,7 @@ async function checks(){
  q(p,'#own-signing-finish').click();q(p,'#own-signing-finish').click();await until(()=>save(p).ownActions.at(-1).kind==='finish'&&!q(p,'#panel-free-agency').hidden&&!q(p,'#fa-finish').disabled);
  assert.equal(q(p,'#own-signing').hidden,true);assert.equal(q(p,'#training-camp-button').hidden,true);assertDraftNavigation(p,false);
  assert.equal(q(p,'#fa-pass').hidden,true);assert.equal(q(p,'#fa-review-own').hidden,true);assert.equal(q(p,'#fa-pricing-guide').hidden,true);
- assert.match(q(p,'#fa-status').textContent,/Fixed asking prices/);assert.doesNotMatch(q(p,'#fa-status').textContent,/Wave|undefined/);
+ assert.match(q(p,'#fa-status').textContent,/Fixed asking prices/);assert.doesNotMatch(q(p,'#fa-status').textContent,/Wave|undefined|premium/i);
  const prices=new Map([...p.d.querySelectorAll('#fa-players tr')].map(r=>[r.querySelector('[data-fa-id]').dataset.faId,r.children[5].textContent]));
  const sign=q(p,'#fa-players button:not([disabled])');assert.ok(sign);const id=sign.dataset.faId;
  const signingRow=[...sign.closest('tr').cells].map(cell=>cell.textContent);

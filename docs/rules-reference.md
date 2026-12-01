@@ -1162,8 +1162,8 @@ Salary floors apply after the multipliers; there is no destination discount.
 Ratings and record come from the concluded regular season, before the draft
 and market changes, and stay fixed for that offseason. They are recalculated
 from the next season's results in the following market. The free-agency screen
-shows the roster and record components, and all displayed demands, CPU choices,
-signings and cap checks use the destination-adjusted amount. Renewals of players
+shows the final asking price. Displayed demands, CPU choices, signings, and cap
+checks use the destination-adjusted amount. Renewals of players
 already on a team's roster retain their existing pricing.
 
 Rules 34 persist through rollover and saved action replay. Earlier careers keep
@@ -1270,7 +1270,7 @@ This removes the old pooled 80% starter / 20% bench calculation for new careers.
 
 ### Free Agency tab
 
-An open offseason market appears in a dedicated Free Agency tab beside Roster. Enter through the existing Open free agency action; an unfinished saved market reopens in its tab on reload. Available players, wave pricing, team premium, cap space, filters, sign/pass/finish controls and league transactions stay together. Review own players opens Roster for renewals/releases; Back to free agency returns to the same market. Switching tabs never makes a request, changes a save or advances a wave. Finishing the market returns to roster/payroll review and hides the market tab; new-season/team resets also clear it. Existing saves receive this navigation change without new financial/gameplay rules. In-season free agency remains a separate feature.
+An open offseason market appears in a dedicated Free Agency tab beside Roster. Enter through the existing Open free agency action; an unfinished saved market reopens in its tab on reload. Available players, wave pricing, cap space, filters, sign/pass/finish controls and league transactions stay together. Review own players opens Roster for renewals/releases; Back to free agency returns to the same market. Switching tabs never makes a request, changes a save or advances a wave. Finishing the market returns to roster/payroll review and hides the market tab; new-season/team resets also clear it. Existing saves receive this navigation change without new financial/gameplay rules. In-season free agency remains a separate feature.
 
 ### Live GM season records
 
