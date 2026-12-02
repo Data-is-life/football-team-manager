@@ -1675,7 +1675,6 @@ function renderSchedule(data, runSeed, { priorStandings = {}, history = [], care
   draftPendingAuto = false;
   draftButton.hidden = true;
   draftButton.textContent = "Start draft";
-  document.querySelector("#draft-summary").hidden = true;
   document.querySelector("#draft-error").hidden = true;
   document.querySelector("#draft-retry").hidden = true;
   document.querySelector("#draft-board").hidden = true;
@@ -2289,7 +2288,14 @@ function rosterCutStatus(count) {
     const missing = rosterProfile?.roster_rules.filter(rule=>rosterProfile.roster.filter(p=>p.position===rule.position).length<rule.minimum) ?? [];
     if (missing.length) return `Fill required positions before starting the season: ${missing.map(r=>r.position).join(", ")}.`;
   }
-  if (activeLineupRules>=31 && !freeAgencyState?.complete) return "Complete free agency and renew or release expired players before training camp.";
+  if (activeLineupRules >= 31 && !freeAgencyState?.complete) {
+    if (activeLineupRules >= 42) {
+      return ownSigningState?.complete
+        ? "Finish free agency before starting the season."
+        : "Finish own-player signing before opening free agency.";
+    }
+    return "Complete free agency and renew or release expired players before training camp.";
+  }
   if (activeLineupRules>=31 && rosterProfile?.payroll?.below_floor) return `Add ${faMoney(rosterProfile.payroll.below_floor)} to meet the hard payroll minimum.`;
   if (activeLineupRules>=31 && !activeTrainingCamp && rosterReady()) return "Roster and payroll ready for training camp.";
   if (activeLineupRules >= 18 && activeLineupRules<31 && !activeTrainingCamp) return "Start training camp before final cuts and next season.";
@@ -2523,15 +2529,8 @@ function applyDraft(data) {
   rosterCompetition.value = competition;
   renderRosterStats();
   for (const position of collapsed) document.querySelector(`#roster-groups [data-position="${position}"]`).open = false;
-  const count = data.profile.roster.length;
   updateOffseasonActions();
   draftButton.textContent = data.complete ? "Review draft" : "Resume draft";
-  const summary = document.querySelector("#draft-summary");
-  summary.hidden = false;
-  summary.textContent = data.complete
-    ? `Draft complete · ${count}/${rosterLimit()} players. ${rosterCutStatus(count)}`
-    : `Draft in progress · ${activeDraftChoices.length} of ${activeDraftRounds} picks made · ${count} players.`;
-  if (data.retirements) summary.textContent += ` ${data.retirements.length} retired; ${(data.replacements ?? []).length} low-rated replacements added after the draft.`;
   renderDraft();
   renderCuts();
   renderRetirements();

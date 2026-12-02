@@ -137,7 +137,7 @@ async function checks(){
  }
  assert.equal(p.state.last.complete,true);assert.equal(p.state.last.picks.length,180);assert.equal(p.state.last.available.length,20);
  assert.equal(q(p,'#draft-board').hidden,true);assert.equal(q(p,'#draft-picks').children.length,180);
- assert.equal(p.d.querySelectorAll('.your-draft-pick').length,6);assert.match(q(p,'#draft-summary').textContent,/44\/38 players/);assert.match(q(p,'#draft-summary').textContent,/Drop 6 more players to continue/);
+ assert.equal(p.d.querySelectorAll('.your-draft-pick').length,6);assert.equal(q(p,'#draft-summary'),null);assert.match(q(p,'#cut-count').textContent,/44\/38 players.*Drop 6 more players to continue/);
  assert.equal(q(p,'#draft-close').hidden,true,'Completed draft hides Back to schedule after reload');
  assert.equal(q(p,'#draft-roster').hidden,false);
  const complete=raw(p);q(p,'#view-schedule').click();

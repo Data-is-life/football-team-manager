@@ -38,7 +38,7 @@ async function checks(){
  }
  const checkpoint=JSON.stringify({version:11,rebuildTeam:owner,teamId:owner,runSeed:1234,lineupRules:6,developmentStart:1,season:1,week:17,playoffRound:4,priorStandings:{},history:[],draftChoices:choices,dropped:[],career:[]});
  let p=await restore(checkpoint);assert.equal(q(p,'#manage-roster').hidden,false);assert.equal(p.d.querySelectorAll('#roster-groups .roster-player').length,42);
- q(p,'#view-roster').click();assert.equal(q(p,'#panel-roster').hidden,false);assert.equal(q(p,'#roster-management').hidden,false);assert.equal(q(p,'#cut-dialog'),null);assert.equal(p.d.querySelectorAll('#roster-groups [data-drop-id]').length,42);assert.match(q(p,'#cut-count').textContent,/42\/38/);assert.match(q(p,'#cut-count').textContent,/Drop 4 more players to continue/);assert.match(q(p,'#draft-summary').textContent,/Drop 4 more players to continue/);
+ q(p,'#view-roster').click();assert.equal(q(p,'#panel-roster').hidden,false);assert.equal(q(p,'#roster-management').hidden,false);assert.equal(q(p,'#cut-dialog'),null);assert.equal(p.d.querySelectorAll('#roster-groups [data-drop-id]').length,42);assert.match(q(p,'#cut-count').textContent,/42\/38/);assert.match(q(p,'#cut-count').textContent,/Drop 4 more players to continue/);
  const confirmation=q(p,'#cut-confirmation');confirmation.getBoundingClientRect=()=>({bottom:p.w.innerHeight+80});
  q(p,`[data-drop-id="${owner}-qb1"]`).click();assert.equal(p.state.y,96,'A below-fold confirmation only reveals the nearby controls');
  delete confirmation.getBoundingClientRect;
@@ -89,7 +89,7 @@ async function checks(){
   assert.equal(p.d.querySelectorAll('.cut-confirmation-row').length,0);
   const remaining=3-index;
   const message=remaining?`Drop ${remaining} more ${remaining===1?'player':'players'} to continue.`:'No more cuts needed. Ready for next season.';
-  assert.ok(q(p,'#cut-count').textContent.endsWith(message));assert.ok(q(p,'#draft-summary').textContent.includes(message));
+  assert.ok(q(p,'#cut-count').textContent.endsWith(message));
 
   assert.equal(q(p,'#next-season').disabled,index<3);assert.equal(q(p,'#next-season').hidden,index<3);assert.equal(q(p,'#manage-roster').hidden,false);assert.equal(q(p,'#playoff-simulate').hidden,true);assert.equal(q(p,'#simulate-season').hidden,true);
   if(index===1){

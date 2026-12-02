@@ -277,7 +277,7 @@ tr.selected-team td { color: var(--cyan); background: rgba(72,230,210,0.07); }
 .season-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .career-phase-actions:has(> :not([hidden])) { margin-bottom: 16px; }
 #schedule-title { margin-bottom: 18px; }
-[data-view="player"] :is(#manage-roster, #owner-update, #qualification-status, #draft-summary),
+[data-view="player"] :is(#manage-roster, #owner-update, #qualification-status),
 [data-view="player"] .career-phase-actions > :not(#stop-season) { display: none; }
 [data-view="player"] .career-phase-actions:has(#stop-season[hidden]) { display: none; }
 .season-status { color: var(--muted); line-height: 1.5; min-height: 1.5em; margin: -12px 0 22px; }
