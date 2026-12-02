@@ -1124,6 +1124,30 @@ function addSalaryCell(row, contract) {
   row.append(cell);
 }
 
+function addMobilePlayerDetails(cell, player, contract) {
+  cell.classList.add("player-row-name");
+  const details = document.createElement("span");
+  details.className = "mobile-player-details";
+  details.setAttribute("role", "group");
+  const fields = [player.position, player.age, player.current_rating, player.potential_rating];
+  const labels = [player.position, `Age ${player.age}`, `Current rating ${player.current_rating}`,
+    `Potential rating ${player.potential_rating}`];
+  if (contract) {
+    const salary = faMoney(contract.annual_salary).replace(/\.?0+M$/, "M");
+    const years = contract.years_remaining ?? contract.years;
+    const expired = ["renewal_due", "expired"].includes(contract.status);
+    fields.push(salary, expired ? "Expired" : `${years}\u00a0y`);
+    labels.push(`${salary} per year`, expired ? "Contract expired"
+      : `${years} ${years === 1 ? "year" : "years"}${contract.status === "active" ? " remaining" : ""}`);
+  }
+  details.setAttribute("aria-label", labels.join(", "));
+  const text = document.createElement("span");
+  text.setAttribute("aria-hidden", "true");
+  text.textContent = ` · ${fields.join(" · ")}`;
+  details.append(text);
+  cell.append(details);
+}
+
 function followCareerLink(event) {
   if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey
       || event.shiftKey || event.altKey) return false;
@@ -1313,10 +1337,12 @@ function createRosterGroups(profile, includeStats = true) {
         row.append(cell);
       }
       if (includeStats) addPlayerProfileLink(row.children[1], player);
-      if (profile.lineup_rules >= 15) addSalaryCell(row, player.contract ?? player.contract_offer);
+      const contract = profile.lineup_rules >= 15 ? player.contract ?? player.contract_offer : null;
+      if (profile.lineup_rules >= 15) addSalaryCell(row, contract);
       addRookieBadge(row.children[1], player);
       addFreeAgentBadge(row.children[1], player);
       addRetirementBadge(row.children[1], player);
+      if (includeStats) addMobilePlayerDetails(row.children[1], player, contract);
       addPotentialArrow(row.children[4], player);
       const delta = player.rating_change ?? 0;
       if (delta) {
@@ -3196,7 +3222,9 @@ function renderFreeAgency() {
     for (const value of [p.name,p.position,p.age,p.current_rating,p.potential_rating,faMoney(p.annual_salary),`${p.years} years`]) {
       const cell = document.createElement("td"); cell.textContent = value; row.append(cell);
     }
+    addMobilePlayerDetails(row.cells[0], p, p);
     const cell = document.createElement("td"); const button = document.createElement("button");
+    cell.className = "fa-player-action";
     button.type = "button"; button.textContent = "Sign"; button.dataset.faId = p.id; button.disabled = busy || !p.affordable;
     button.setAttribute("aria-label", `Sign ${p.name}, ${p.position}`);
     button.setAttribute("aria-expanded", String(p === pendingFreeAgent));

@@ -125,7 +125,12 @@ async function checks(){
  assert.match(q(p,'#fa-status').textContent,/Fixed asking prices/);assert.doesNotMatch(q(p,'#fa-status').textContent,/Wave|undefined|premium/i);
  const prices=new Map([...p.d.querySelectorAll('#fa-players tr')].map(r=>[r.querySelector('[data-fa-id]').dataset.faId,r.children[5].textContent]));
  const sign=q(p,'#fa-players button:not([disabled])');assert.ok(sign);const id=sign.dataset.faId;
- const signingRow=[...sign.closest('tr').cells].map(cell=>cell.textContent);
+ const [name, position, age, current, potential, salary, offerTerm]=sign.closest('tr').cells;
+ const compact=name.querySelector('.mobile-player-details');
+ const [years]=offerTerm.textContent.split(' ');
+ const compactSalary=`$${Number(salary.textContent.slice(1,-1))}M`;
+ assert.equal(compact.textContent.replaceAll('\u00a0',' '),
+  ` · ${position.textContent} · ${age.textContent} · ${current.textContent} · ${potential.textContent} · ${compactSalary} · ${years} y`);
  sign.click();q(p,'#fa-confirm').click();q(p,'#fa-confirm').click();await until(()=>save(p).freeAgency.length===1&&!q(p,'#fa-finish').disabled);
  assert.equal(save(p).freeAgency[0].player_id,id);
  for(const row of p.d.querySelectorAll('#fa-players tr'))assert.equal(row.children[5].textContent,prices.get(row.querySelector('[data-fa-id]').dataset.faId));
@@ -134,7 +139,7 @@ async function checks(){
  const recap=q(p,'#fa-log .your-fa-signing');
  assert.ok(recap);
  assert.equal(q(p,'#fa-log-wave').hidden,true);
- assert.deepEqual([...recap.cells].slice(1).map(cell=>cell.textContent),[signingRow[0],signingRow[5]]);
+ assert.deepEqual([...recap.cells].slice(1).map(cell=>cell.textContent),[name.firstChild.textContent,salary.textContent]);
  assert.equal(q(p,'#fa-pass').hidden,true);assert.match(q(p,'#fa-status').textContent,/Fixed asking prices/);assertDraftNavigation(p,false);
  // A different draft order can leave a position short after the initial signing.
  for(let i=0;i<31&&draftRules>=48;i++){
