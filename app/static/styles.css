@@ -478,5 +478,45 @@ a.view-tab { display: inline-flex; align-items: center; border: 1px solid var(--
 .fa-log-table th:nth-child(2), .fa-log-table td:nth-child(2) { text-align: left; }
 #free-agency .table-wrap:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
+.mobile-player-details { display: none; }
+@media (max-width: 640px) {
+  #roster-groups .roster-rating-wrap > table > thead,
+  #free-agency table:has(> #fa-players) > thead,
+  #roster-groups .roster-player > td:not(.player-row-name, .roster-cut-action),
+  #fa-players > tr:not(.fa-confirmation-row) > td:not(.player-row-name, .fa-player-action) {
+    display: none;
+  }
+  #roster-groups .player-row-name, #free-agency .player-row-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+    line-height: 1.5;
+  }
+  #roster-groups .roster-player.is-starter > .player-row-name { border-left: 3px solid var(--cyan); }
+  .mobile-player-details { display: inline; color: var(--muted); font-weight: 400; }
+  #roster-groups .roster-cut-action, #free-agency .fa-player-action {
+    width: 1%;
+    white-space: normal;
+  }
+  #roster-groups .roster-cut-action > button, #free-agency .fa-player-action > button {
+    display: block;
+    min-height: 44px;
+    min-width: 44px;
+    max-width: 7rem;
+    padding: 3px 8px;
+    margin: 2px 0 2px auto;
+  }
+  :is(.cut-confirmation-row, .fa-confirmation-row) > td { padding-inline: 0; }
+  :is(.cut-confirmation-row, .fa-confirmation-row) .empty-state {
+    max-width: none;
+    padding: 10px;
+  }
+  :is(.cut-confirmation-row, .fa-confirmation-row) .empty-state > button {
+    min-height: 44px;
+    padding: 4px 10px;
+    margin: 6px 6px 0 0;
+  }
+}
+
 .rankings-table { font-variant-numeric: tabular-nums; }
 .rankings-table td:nth-child(3) { font-weight: 800; }
