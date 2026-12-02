@@ -630,7 +630,7 @@ The guide uses the original live rule elements, with unique IDs, so seed/season-
 
 Regular-season simulation buttons appear only while games remain. During a full-season simulation, **Stop after this week** replaces both simulation choices; stopping or a failed request restores them at the last completed week. After Week 17, **View playoffs** is the next action. Only the next playoff-round simulation remains visible while the postseason is running, including for eliminated/nonqualifying teams following the league to the draft. It disappears after the championship.
 
-The completed postseason offers **Start/Resume draft**, then **Review draft** and **Manage roster** once the draft is complete. **Continue to Season N** appears only after the roster reaches the career roster limit players; the existing draft summary and roster counts explain required cuts. Starters are selected automatically; no lineup editing actions are shown. A fired career has no simulation/draft/cut/continuation actions, while results, records and starting a new career remain available. Season 999 remains terminal after its postseason.
+The completed postseason offers **Start/Resume draft**, then **Review draft** and **Manage roster** once the draft is complete. **Continue to Season N** appears only after the roster reaches the career roster limit players; the roster management status explains required cuts. Starters are selected automatically; no lineup editing actions are shown. A fired career has no simulation/draft/cut/continuation actions, while results, records and starting a new career remain available. Season 999 remains terminal after its postseason.
 
 Visibility derives from the existing restored career state; there are no new save fields or gameplay changes. Existing request guards remain, with playoff actions additionally rejecting attempts to replay an earlier round or start before Week 17.
 
@@ -708,7 +708,7 @@ Official profiles used in the retirement design review: [Rodgers](https://www.nf
 
 ### Exact cuts remaining
 
-After drafting, the draft summary and roster-management status show the exact number of players still needing to be dropped before continuing: **Drop 6 more players to continue**, **Drop 1 more player to continue**, or **No more cuts needed. Ready for next season.** The count uses the actual roster after retirements, drafting, replacements and saved cuts. It updates after successful drops and reloads; a failed cut leaves it unchanged. The count uses the career’s 31- or 38-player limit; position minimums and season-continuation guards remain enforced.
+After drafting, the roster-management status shows the exact number of players still needing to be dropped before continuing: **Drop 6 more players to continue**, **Drop 1 more player to continue**, or **No more cuts needed. Ready for next season.** The count uses the actual roster after retirements, drafting, replacements and saved cuts. It updates after successful drops and reloads; a failed cut leaves it unchanged. The count uses the career’s 31- or 38-player limit; position minimums and season-continuation guards remain enforced.
 
 ## Schedule list
 
