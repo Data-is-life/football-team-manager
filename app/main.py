@@ -1,5 +1,6 @@
 import json
 from dataclasses import asdict
+from hashlib import sha256
 from logging import getLogger
 from pathlib import Path
 from time import perf_counter
@@ -8,7 +9,7 @@ from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field, StrictInt, StrictBool, model_validator
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from .rules import LineupRules, MAX_LINEUP_RULES
@@ -38,12 +39,24 @@ app = FastAPI(title="Arcade League", version="0.1.0")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
+def versioned_index() -> str:
+    html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    for filename in ("app.js", "styles.css"):
+        asset_url = f"/static/{filename}"
+        version = sha256((STATIC_DIR / filename).read_bytes()).hexdigest()[:16]
+        html = html.replace(f'"{asset_url}"', f'"{asset_url}?v={version}"')
+    return html
+
+
+INDEX_HTML = versioned_index()
+
+
 @app.get("/", include_in_schema=False)
 @app.get("/schedule", include_in_schema=False)
 @app.get("/roster", include_in_schema=False)
 @app.get("/players/{player_id}", include_in_schema=False)
-def index() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+def index() -> HTMLResponse:
+    return HTMLResponse(INDEX_HTML, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/teams")
