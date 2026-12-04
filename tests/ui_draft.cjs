@@ -130,12 +130,18 @@ async function checks(){
   // Reload after every turn. Replay must preserve CPU picks, rookie IDs, roster counts, and stats.
   const checkpoint=raw(p),picks=JSON.stringify(previousPicks);p.dom.window.close();p=await restore(checkpoint);
   checkDraftNotices(p);await checkNoAutoDraft(p);assert.match(q(p,'#save-status').textContent,/restored/);assert.equal(JSON.stringify(p.state.last.picks),picks);checkRecap(p,p.state.last.picks);
+  assert.equal(q(p,'#draft-grades').hidden,turn<6);
   assert.equal(p.d.querySelectorAll('#roster-groups .roster-player').length,38+turn);
   assert.deepEqual(oldStats(p),before);
   assert.equal(q(p,'#next-season').disabled,true);assert.equal(q(p,'#next-season').hidden,true);if(turn<6)assert.equal(q(p,'#manage-roster').hidden,true);
   q(p,'#draft-button').click();
  }
  assert.equal(p.state.last.complete,true);assert.equal(p.state.last.picks.length,180);assert.equal(p.state.last.available.length,20);
+ const grades=p.state.last.grades;
+ assert.equal(new Set(grades.map(row=>row.team.id)).size,30);
+ assert.deepEqual(grades.map(row=>row.value),grades.map(row=>row.value).sort((a,b)=>b-a));
+ assert.deepEqual([...p.d.querySelectorAll('#draft-grades-rows tr')].map(row=>[...row.cells].slice(0,2).map(cell=>cell.textContent)),
+  grades.map(({team,grade})=>[team.id===owner?`${team.city} (you)`:team.city,grade]));
  assert.equal(q(p,'#draft-board').hidden,true);assert.equal(q(p,'#draft-picks').children.length,180);
  assert.equal(p.d.querySelectorAll('.your-draft-pick').length,6);assert.equal(q(p,'#draft-summary'),null);assert.match(q(p,'#cut-count').textContent,/44\/38 players.*Drop 6 more players to continue/);
  assert.equal(q(p,'#draft-close').hidden,true,'Completed draft hides Back to schedule after reload');

@@ -4,7 +4,13 @@ from unittest import TestCase
 
 from app.attributes import generate_attributes
 from app.development import advance_context, initial_state
-from app.draft import build_draft, draft_class, late_round_prospect, _draft_result
+from app.draft import (
+    _draft_result,
+    build_draft,
+    draft_class,
+    draft_value,
+    late_round_prospect,
+)
 from app.lineups import lineup_context
 from app.preseason import prepare
 
@@ -36,11 +42,27 @@ class DraftClassDistributionTests(TestCase):
             root = lineup_context((),seed,46,rebuild_team='seattle')
             args = dict(roster_context=root,return_league=True,draft_rounds=6)
             opening, _ = build_draft('seattle',1,seed,**args)
+            self.assertNotIn('grades', opening)
             visible = [p['player'] for p in opening['picks']] + opening['available']
             self.assertEqual(sum(p['current_rating']>=70 for p in visible),30)
             board, rosters = build_draft('seattle',1,seed,auto_pick=True,**args)
             original = {p.id:p for p in draft_class(1,seed,45)}
             adjusted = {p.id:p for p in draft_class(1,seed,46)}
+            ranked = sorted(visible, key=lambda p: (
+                -draft_value(adjusted[p['id']]),
+                -(p['current_rating'] + p['potential_rating']),
+                p['id'],
+            ))
+            ranks = {p['id']: rank for rank, p in enumerate(ranked, 1)}
+            picks = [p for p in board['picks'] if p['team']['id'] == 'seattle']
+            expected_value = round(
+                sum((p['overall'] - ranks[p['player']['id']]) / p['round']
+                    for p in picks) / sum(1 / p['round'] for p in picks),
+                1,
+            )
+            grades = {row['team']['id']: row for row in board['grades']}
+            self.assertEqual(len(grades), 30)
+            self.assertEqual(grades['seattle']['value'], expected_value)
             self.assertTrue(any(p['player']['current_rating']>=70 for p in board['picks'] if p['round']==1))
             for pick in board['picks']:
                 p = pick['player']
