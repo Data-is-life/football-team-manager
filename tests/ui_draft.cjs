@@ -139,7 +139,9 @@ async function checks(){
  assert.equal(p.state.last.complete,true);assert.equal(p.state.last.picks.length,180);assert.equal(p.state.last.available.length,20);
  const grades=p.state.last.grades;
  assert.equal(new Set(grades.map(row=>row.team.id)).size,30);
- assert.deepEqual(grades.map(row=>row.value),grades.map(row=>row.value).sort((a,b)=>b-a));
+ assert.deepEqual(grades.map(row=>row.score),grades.map(row=>row.score).sort((a,b)=>b-a));
+ assert.deepEqual([...p.d.querySelectorAll('#draft-grades-rows tr')].map(row=>row.cells[3].textContent),
+  grades.map(row=>row.needs_filled===null?'—':`${row.needs_filled}%`));
  assert.deepEqual([...p.d.querySelectorAll('#draft-grades-rows tr')].map(row=>[...row.cells].slice(0,2).map(cell=>cell.textContent)),
   grades.map(({team,grade})=>[team.id===owner?`${team.city} (you)`:team.city,grade]));
  assert.equal(q(p,'#draft-board').hidden,true);assert.equal(q(p,'#draft-picks').children.length,180);

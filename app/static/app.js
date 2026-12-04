@@ -2601,12 +2601,14 @@ function renderDraft() {
   const grades = draftState.complete ? draftState.grades ?? [] : [];
   const gradesBody = document.querySelector("#draft-grades-rows");
   gradesBody.replaceChildren();
-  for (const { team, grade, value } of grades) {
+  for (const { team, grade, value, needs_filled } of grades) {
     const row = gradesBody.insertRow();
     const ownTeam = team.id === activeTeamId;
     row.insertCell().textContent = ownTeam ? `${team.city} (you)` : team.city;
     row.insertCell().textContent = grade;
     row.insertCell().textContent = `${value > 0 ? "+" : ""}${value.toFixed(1)}`;
+    row.insertCell().textContent = needs_filled == null
+      ? "—" : `${needs_filled}%`;
   }
   document.querySelector("#draft-grades").hidden = grades.length === 0;
   document.querySelector("#draft-close").hidden = draftState.complete;
