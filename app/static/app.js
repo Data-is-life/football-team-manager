@@ -3187,6 +3187,15 @@ function applyFreeAgency(data) {
   renderFreeAgency();
   updateOffseasonActions();
 }
+
+const freeAgentFilterIds = ["fa-position", "fa-age-min", "fa-age-max", "fa-cap-space"];
+const clearFreeAgentFilters = document.querySelector("#fa-clear-filters");
+clearFreeAgentFilters.addEventListener("click", () => {
+  for (const id of freeAgentFilterIds) document.getElementById(id).value = "";
+  renderFreeAgency();
+  document.querySelector("#fa-position").focus();
+});
+
 function renderFreeAgency() {
   const data = freeAgencyState;
   document.querySelector("#fa-review-own").hidden=activeLineupRules<31||activeLineupRules>=42;
@@ -3211,6 +3220,7 @@ function renderFreeAgency() {
   const minAge = document.querySelector("#fa-age-min").valueAsNumber;
   const maxAge = document.querySelector("#fa-age-max").valueAsNumber;
   const fitsCap = document.querySelector("#fa-cap-space").value === "fits";
+  clearFreeAgentFilters.disabled = !freeAgentFilterIds.some(id => document.getElementById(id).value);
   const players = data.available.filter(p => (!position || p.position === position)
     && (!Number.isFinite(minAge) || p.age >= minAge)
     && (!Number.isFinite(maxAge) || p.age <= maxAge)

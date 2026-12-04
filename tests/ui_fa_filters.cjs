@@ -12,8 +12,10 @@ const players=[
 w.eval(fs.readFileSync(path.join(root,'app/static/app.js'),'utf8')+`
 freeAgencyState=${JSON.stringify({available:players,profile:{payroll:{cap_space:2000000},roster:[]},order:[],transactions:[],complete:false})};window.setTestCap=value=>{freeAgencyState.profile.payroll.cap_space=value;renderFreeAgency();};renderFreeAgency();`);
 const q=s=>d.querySelector(s),ids=()=>[...d.querySelectorAll('[data-fa-id]')].map(b=>b.dataset.faId);
+q('#schedule-section').hidden=false;q('#panel-free-agency').hidden=false;
 const change=(id,value)=>{q(id).value=value;q(id).dispatchEvent(new w.Event(id.includes('age-')?'input':'change'));};
 assert.deepEqual(ids(),['over','edge','young','other','old']);
+assert.equal(q('#fa-clear-filters').disabled,true);
 const before=w.localStorage.getItem('arcade-league-save'),calls=requests;
 change('#fa-age-min','25');assert.deepEqual(ids(),['over','edge','other','old']);
 change('#fa-age-max','29');assert.deepEqual(ids(),['over','edge','other']);
@@ -27,7 +29,12 @@ assert.equal(q('[data-fa-id="other"]').disabled,true,'Cap fit does not bypass ot
 change('#fa-sort','potential_rating');assert.deepEqual(ids(),['other','young','edge','old']);
 w.setTestCap(1000000);assert.deepEqual(ids(),['young','old'],'Active filter refreshes when cap space changes');
 w.setTestCap(-1);assert.deepEqual(ids(),[]);
-change('#fa-cap-space','');assert.equal(ids().length,5);
+change('#fa-position','QB');change('#fa-age-min','22');change('#fa-age-max','30');
+q('#fa-clear-filters').click();
+for(const id of ['fa-position','fa-age-min','fa-age-max','fa-cap-space'])assert.equal(q('#'+id).value,'');
+assert.equal(q('#fa-clear-filters').disabled,true);
+assert.equal(d.activeElement,q('#fa-position'));
+assert.deepEqual(ids(),['other','over','young','edge','old'],'Clearing filters preserves the sort order');
 change('#fa-age-max','21');assert.deepEqual(ids(),['young']);change('#fa-age-max','');assert.equal(ids().length,5);
 assert.equal(requests,calls,'Filtering never sends a request');assert.equal(w.localStorage.getItem('arcade-league-save'),before);
 for(const id of ['fa-age-min','fa-age-max','fa-cap-space'])assert.ok(d.querySelector(`label[for="${id}"]`));
