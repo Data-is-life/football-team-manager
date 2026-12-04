@@ -473,6 +473,7 @@ a.view-tab { display: inline-flex; align-items: center; border: 1px solid var(--
 .fa-filters label { display: block; margin-bottom: 6px; }
 #free-agency .fa-filters select, #free-agency .fa-filters input { width: 100%; min-width: 0; max-width: 100%; margin: 0; min-height: 44px; }
 #free-agency button { margin: 4px; }
+#free-agency #fa-clear-filters { align-self: end; min-height: 44px; margin: 0; padding: 0 12px; }
 #fa-order { overflow-wrap: anywhere; }
 .fa-log-table { color: var(--ink); }
 .fa-log-table th:nth-child(2), .fa-log-table td:nth-child(2) { text-align: left; }

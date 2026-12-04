@@ -3187,6 +3187,15 @@ function applyFreeAgency(data) {
   renderFreeAgency();
   updateOffseasonActions();
 }
+
+const freeAgentFilterIds = ["fa-position", "fa-age-min", "fa-age-max", "fa-cap-space"];
+const clearFreeAgentFilters = document.querySelector("#fa-clear-filters");
+clearFreeAgentFilters.addEventListener("click", () => {
+  for (const id of freeAgentFilterIds) document.getElementById(id).value = "";
+  renderFreeAgency();
+  document.querySelector("#fa-position").focus();
+});
+
 function renderFreeAgency() {
   const data = freeAgencyState;
   document.querySelector("#fa-review-own").hidden=activeLineupRules<31||activeLineupRules>=42;
@@ -3209,8 +3218,11 @@ function renderFreeAgency() {
   const sort = document.querySelector("#fa-sort").value;
   const position = document.querySelector("#fa-position").value;
   const minAge = document.querySelector("#fa-age-min").valueAsNumber;
-  const maxAge = document.querySelector("#fa-age-max").valueAsNumber;
+  const maxAgeInput = document.querySelector("#fa-age-max");
+  const maxAge = maxAgeInput.valueAsNumber;
+  const reversedAgeRange = minAge > maxAge;
   const fitsCap = document.querySelector("#fa-cap-space").value === "fits";
+  clearFreeAgentFilters.disabled = !freeAgentFilterIds.some(id => document.getElementById(id).value);
   const players = data.available.filter(p => (!position || p.position === position)
     && (!Number.isFinite(minAge) || p.age >= minAge)
     && (!Number.isFinite(maxAge) || p.age <= maxAge)
@@ -3251,7 +3263,19 @@ function renderFreeAgency() {
   } else {
     panel.insertBefore(faConfirmation, panel.querySelector(".table-wrap"));
   }
-  document.querySelector("#fa-empty").hidden = rows.length > 0;
+  const empty = document.querySelector("#fa-empty");
+  if (reversedAgeRange) {
+    empty.textContent = "Age to must be at least Age from.";
+    maxAgeInput.setAttribute("aria-invalid", "true");
+    maxAgeInput.setAttribute("aria-describedby", empty.id);
+  } else {
+    empty.textContent = data.available.length
+      ? "No available players match these filters."
+      : "There are no free agents available.";
+    maxAgeInput.removeAttribute("aria-invalid");
+    maxAgeInput.removeAttribute("aria-describedby");
+  }
+  empty.hidden = rows.length > 0;
   document.querySelector("#fa-pass").disabled = freeAgencyBusy || cutBusy || campBusy;
   document.querySelector("#fa-finish").disabled = freeAgencyBusy || cutBusy || campBusy || data.complete;
   document.querySelector("#fa-order").textContent = `${activeLineupRules>=42 ? "CPU signing priority" : "Turn order"}: ${data.order.map(t => t.city).join(' → ')}`;

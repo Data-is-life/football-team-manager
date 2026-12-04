@@ -129,7 +129,9 @@
               <input id="fa-age-max" type="number" min="18" step="1" inputmode="numeric" placeholder="Any age"></div>
             <div><label for="fa-cap-space">Cap space</label>
               <select id="fa-cap-space"><option value="">All players</option><option value="fits">Fits cap space</option></select></div>
+            <button id="fa-clear-filters" class="secondary-button" type="button" disabled>Clear filters</button>
           </div>
+          <p id="fa-empty" role="status" hidden></p>
           <section id="fa-confirmation" class="empty-state" aria-labelledby="fa-confirm-text" hidden>
             <p id="fa-confirm-text"></p>
             <div id="fa-impact" class="release-impact"></div>
@@ -140,7 +142,6 @@
             <caption>Available players · Annual salary demands</caption>
             <thead><tr><th>Name</th><th>Position</th><th>Age</th><th>Current</th><th>Potential</th><th>Salary/year</th><th>Term</th><th>Action</th></tr></thead>
             <tbody id="fa-players"></tbody></table></div>
-          <p id="fa-empty" hidden>No available players match these filters.</p>
           <button id="fa-review-own" type="button" hidden>Review own players</button>
           <button id="fa-pass" type="button">Pass to next wave</button>
           <button id="fa-finish" type="button">Finish free agency</button>
