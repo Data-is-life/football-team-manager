@@ -8,14 +8,37 @@ from app.draft import (
     _draft_result,
     build_draft,
     draft_class,
+    draft_needs_filled,
     draft_value,
     late_round_prospect,
 )
 from app.lineups import lineup_context
 from app.preseason import prepare
+from app.simulation import roster_rules
 
 
 class DraftClassDistributionTests(TestCase):
+    def test_needs_filled_credits_weak_and_vacant_starter_slots(self):
+        prospect = draft_class(1, 1234)[0]
+        starter = replace(prospect, position='QB', rating=70)
+        other_starters = [
+            replace(starter, position=position)
+            for position, (_, count) in roster_rules().items()
+            if position != 'QB'
+            for _ in range(count)
+        ]
+        rosters = {
+            'weak': [*other_starters, replace(starter, rating=60),
+                     replace(starter, rating=68)],
+            'strong': [*other_starters, replace(starter, rating=80),
+                       replace(starter, rating=99)],
+            'vacant': [*other_starters, starter],
+        }
+        opening_sizes = {team: len(players) - 1 for team, players in rosters.items()}
+        self.assertEqual(draft_needs_filled(rosters, opening_sizes, ()), {
+            'weak': 80, 'strong': None, 'vacant': 100,
+        })
+
     def test_class_has_thirty_ready_players_across_seeds_and_years(self):
         for seed in range(20):
             for season in (1, 10, 24):
@@ -63,6 +86,11 @@ class DraftClassDistributionTests(TestCase):
             grades = {row['team']['id']: row for row in board['grades']}
             self.assertEqual(len(grades), 30)
             self.assertEqual(grades['seattle']['value'], expected_value)
+            fit = grades['seattle']['needs_filled']
+            expected_score = round(
+                expected_value + (fit / 2.5 - 10 if fit is not None else 0), 1
+            )
+            self.assertEqual(grades['seattle']['score'], expected_score)
             self.assertTrue(any(p['player']['current_rating']>=70 for p in board['picks'] if p['round']==1))
             for pick in board['picks']:
                 p = pick['player']

@@ -11,7 +11,9 @@ from .names import FIRST_NAMES, LAST_NAMES
 from .ratings import rating_payload
 from .player_contracts import public_player_fields, rookie_contract, contract_payload, rookie_offer_payload
 from .playoffs import postseason_snapshot
-from .simulation import Player, ROSTER_RULES, ROSTER_SLOTS, _run_number, roster_for
+from .simulation import (
+    Player, ROSTER_RULES, ROSTER_SLOTS, _run_number, roster_for, roster_rules,
+)
 from .standings import standings_through_week
 
 ROUNDS = 6
@@ -113,8 +115,53 @@ def draft_value(player):
     return player.rating + DRAFT_POSITION_BONUS[player.position]
 
 
-def draft_grades(picks, prospects, opening_ratings):
-    """Grade each completed class against the board before the first pick."""
+def _starter_ratings(players, rules):
+    groups = {position: [] for position in rules}
+    for player in players:
+        groups[player.position].append(player.rating)
+    return {
+        (position, slot): rating
+        for position, (_, count) in rules.items()
+        for slot, rating in enumerate(
+            sorted(groups[position], reverse=True)[:count]
+        )
+    }
+
+
+def draft_needs_filled(rosters, opening_sizes, context):
+    """Measure how much of the original starter deficit the picks closed."""
+    rules = roster_rules(context)
+    opening = {
+        owner: _starter_ratings(players[:opening_sizes[owner]], rules)
+        for owner, players in rosters.items()
+    }
+    starters_by_slot = {}
+    for ratings in opening.values():
+        for slot, rating in ratings.items():
+            starters_by_slot.setdefault(slot, []).append(rating)
+    targets = {}
+    for position, (_, count) in rules.items():
+        for index in range(count):
+            slot = (position, index)
+            ratings = starters_by_slot.get(slot)
+            targets[slot] = sum(ratings) / len(ratings) if ratings else 60
+
+    needs_filled = {}
+    for owner, players in rosters.items():
+        before = opening[owner]
+        after = _starter_ratings(players, rules)
+        deficit = sum(max(0, target - before.get(slot, 0))
+                      for slot, target in targets.items())
+        remaining = sum(max(0, target - after.get(slot, 0))
+                        for slot, target in targets.items())
+        needs_filled[owner] = (
+            round(100 * (deficit - remaining) / deficit) if deficit else None
+        )
+    return needs_filled
+
+
+def draft_grades(picks, prospects, opening_ratings, needs_filled):
+    """Grade draft-board value and the team's starter needs filled."""
     ordered = sorted(prospects, key=lambda player: (
         -draft_value(player),
         -opening_ratings[player.id]['current_rating']
@@ -128,19 +175,28 @@ def draft_grades(picks, prospects, opening_ratings):
 
     grades = []
     thresholds = ((10, 'A'), (-5, 'B'), (-15, 'C'), (-30, 'D'))
-    for selections in classes.values():
+    for owner, selections in classes.items():
         weight = sum(1 / pick['round'] for pick in selections)
         value = round(sum(
             (pick['overall'] - ranks[pick['player']['id']]) / pick['round']
             for pick in selections
         ) / weight, 1)
-        grade = next((letter for floor, letter in thresholds if value >= floor), 'F')
-        grades.append({'team': selections[0]['team'], 'grade': grade, 'value': value})
-    return sorted(grades, key=lambda row: (-row['value'], row['team']['city']))
+        filled = needs_filled[owner]
+        # Closing a quarter of the deficit is neutral. Every additional
+        # 2.5 percentage points closed adds one point to the grade score.
+        score = round(value + (filled / 2.5 - 10 if filled is not None else 0), 1)
+        grade = next((letter for floor, letter in thresholds if score >= floor), 'F')
+        grades.append({
+            'team': selections[0]['team'],
+            'grade': grade,
+            'value': value,
+            'needs_filled': filled,
+            'score': score,
+        })
+    return sorted(grades, key=lambda row: (-row['score'], row['team']['city']))
 
 
 def need_aware_pick(available, current, additions, context, *, prospect_ratings=None, owner=None):
-    from .simulation import roster_rules
     policy = cpu_identity.for_team(context,owner,context.season+1)
     if policy is not None and policy.kind == 'talent_hoarder':
         states = dict(context.development) if prospect_ratings is None else None
@@ -249,6 +305,7 @@ def _draft_result(team_id: str, season: int, run_seed: int, choices: tuple[str, 
                 else:
                     retained.append(player)
             rosters[owner] = retained
+    opening_sizes = {owner: len(players) for owner, players in rosters.items()}
     additions = {team.id: {} for team in TEAMS}
     picks = []
     resolved_choices = list(choices)
@@ -290,6 +347,10 @@ def _draft_result(team_id: str, season: int, run_seed: int, choices: tuple[str, 
         picks.append({'overall': overall, 'round': (overall - 1) // len(order) + 1,
                       'team': asdict(TEAM_BY_ID[owner]), 'player': payload(signed)})
     complete = len(picks) == draft_rounds * len(order)
+    grades = {}
+    if complete:
+        needs = draft_needs_filled(rosters, opening_sizes, roster_context)
+        grades['grades'] = draft_grades(picks, prospects, opening_ratings, needs)
     if retirement_rules and complete:
         from .retirement import fill_roster
         rosters = {owner:list(fill_roster(players,owner,season,run_seed,context=roster_context)) for owner,players in rosters.items()}
@@ -305,7 +366,7 @@ def _draft_result(team_id: str, season: int, run_seed: int, choices: tuple[str, 
              'class_size': CLASS_SIZE, 'order': order, 'picks': picks,
              'available': [{**payload(player), 'draft_value':draft_value(player)} for player in available.values()],
              'manual_picks': resolved_choices, 'complete': complete,
-             **({'grades': draft_grades(picks, prospects, opening_ratings)} if complete else {}),
+             **grades,
              **contract_preview,
              'next_pick': None if complete else len(picks) + 1,
              'next_round': None if complete else len(resolved_choices) + 1,
