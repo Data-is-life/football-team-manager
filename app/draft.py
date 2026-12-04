@@ -113,6 +113,32 @@ def draft_value(player):
     return player.rating + DRAFT_POSITION_BONUS[player.position]
 
 
+def draft_grades(picks, prospects, opening_ratings):
+    """Grade each completed class against the board before the first pick."""
+    ordered = sorted(prospects, key=lambda player: (
+        -draft_value(player),
+        -opening_ratings[player.id]['current_rating']
+        - opening_ratings[player.id]['potential_rating'],
+        player.id,
+    ))
+    ranks = {player.id: rank for rank, player in enumerate(ordered, 1)}
+    classes = {}
+    for pick in picks:
+        classes.setdefault(pick['team']['id'], []).append(pick)
+
+    grades = []
+    thresholds = ((10, 'A'), (-5, 'B'), (-15, 'C'), (-30, 'D'))
+    for selections in classes.values():
+        weight = sum(1 / pick['round'] for pick in selections)
+        value = round(sum(
+            (pick['overall'] - ranks[pick['player']['id']]) / pick['round']
+            for pick in selections
+        ) / weight, 1)
+        grade = next((letter for floor, letter in thresholds if value >= floor), 'F')
+        grades.append({'team': selections[0]['team'], 'grade': grade, 'value': value})
+    return sorted(grades, key=lambda row: (-row['value'], row['team']['city']))
+
+
 def need_aware_pick(available, current, additions, context, *, prospect_ratings=None, owner=None):
     from .simulation import roster_rules
     policy = cpu_identity.for_team(context,owner,context.season+1)
@@ -202,6 +228,7 @@ def _draft_result(team_id: str, season: int, run_seed: int, choices: tuple[str, 
         states.update(draft_development_states(season,run_seed,roster_context.lineup_rules))
     # Prospect metadata is fixed for this draft; only team needs change per pick.
     prospect_ratings = {p.id:rating_payload(p,roster_context,states) for p in prospects}
+    opening_ratings = prospect_ratings
     def payload(player):
         return player_payload(player,roster_context,rating_fields=prospect_ratings.get(player.id),development_states=states)
     available = {player.id: player for player in prospects}
@@ -231,8 +258,10 @@ def _draft_result(team_id: str, season: int, run_seed: int, choices: tuple[str, 
             available = {identity:late_round_prospect(player,run_seed,roster_context.lineup_rules)
                          for identity,player in available.items()}
             # Potential is fixed before the ceiling; only entry current changes.
-            prospect_ratings.update({identity:{**prospect_ratings[identity], 'current_rating':player.rating}
-                                     for identity,player in available.items()})
+            prospect_ratings = {**prospect_ratings, **{
+                identity: {**prospect_ratings[identity], 'current_rating': player.rating}
+                for identity, player in available.items()
+            }}
         owner = order[(overall - 1) % len(order)]['team']['id']
         if owner == team_id and consumed < len(choices):
             choice = choices[consumed]
@@ -276,6 +305,7 @@ def _draft_result(team_id: str, season: int, run_seed: int, choices: tuple[str, 
              'class_size': CLASS_SIZE, 'order': order, 'picks': picks,
              'available': [{**payload(player), 'draft_value':draft_value(player)} for player in available.values()],
              'manual_picks': resolved_choices, 'complete': complete,
+             **({'grades': draft_grades(picks, prospects, opening_ratings)} if complete else {}),
              **contract_preview,
              'next_pick': None if complete else len(picks) + 1,
              'next_round': None if complete else len(resolved_choices) + 1,

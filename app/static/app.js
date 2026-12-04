@@ -1709,6 +1709,8 @@ function renderSchedule(data, runSeed, { priorStandings = {}, history = [], care
   document.querySelector("#draft-recap").hidden = true;
   document.querySelector("#draft-recap-rows").replaceChildren();
   document.querySelector("#draft-recap-caption").textContent = "";
+  document.querySelector("#draft-grades").hidden = true;
+  document.querySelector("#draft-grades-rows").replaceChildren();
   document.querySelector("#draft-title").textContent = "Rookie draft";
   document.querySelector("#draft-status").textContent = "";
   document.querySelector("#draft-position").value = "";
@@ -2596,6 +2598,17 @@ function renderDraftRecap() {
 function renderDraft() {
   if (!draftState) return;
   renderDraftRecap();
+  const grades = draftState.complete ? draftState.grades ?? [] : [];
+  const gradesBody = document.querySelector("#draft-grades-rows");
+  gradesBody.replaceChildren();
+  for (const { team, grade, value } of grades) {
+    const row = gradesBody.insertRow();
+    const ownTeam = team.id === activeTeamId;
+    row.insertCell().textContent = ownTeam ? `${team.city} (you)` : team.city;
+    row.insertCell().textContent = grade;
+    row.insertCell().textContent = `${value > 0 ? "+" : ""}${value.toFixed(1)}`;
+  }
+  document.querySelector("#draft-grades").hidden = grades.length === 0;
   document.querySelector("#draft-close").hidden = draftState.complete;
   autoDraftButton.hidden = !AUTO_DRAFT_ENABLED;
   autoDraftButton.disabled = !AUTO_DRAFT_ENABLED || draftBusy || draftState.complete;
