@@ -131,6 +131,7 @@ async function checks(){
   const checkpoint=raw(p),picks=JSON.stringify(previousPicks);p.dom.window.close();p=await restore(checkpoint);
   checkDraftNotices(p);await checkNoAutoDraft(p);assert.match(q(p,'#save-status').textContent,/restored/);assert.equal(JSON.stringify(p.state.last.picks),picks);checkRecap(p,p.state.last.picks);
   assert.equal(q(p,'#draft-grades').hidden,turn<6);
+  assert.equal(q(p,'#draft-recap-grade').hidden,turn<6);
   assert.equal(p.d.querySelectorAll('#roster-groups .roster-player').length,38+turn);
   assert.deepEqual(oldStats(p),before);
   assert.equal(q(p,'#next-season').disabled,true);assert.equal(q(p,'#next-season').hidden,true);if(turn<6)assert.equal(q(p,'#manage-roster').hidden,true);
@@ -138,6 +139,7 @@ async function checks(){
  }
  assert.equal(p.state.last.complete,true);assert.equal(p.state.last.picks.length,180);assert.equal(p.state.last.available.length,20);
  const grades=p.state.last.grades;
+ assert.equal(q(p,'#draft-recap-grade').textContent,`Draft grade ${grades.find(row=>row.team.id===owner).grade}`);
  assert.equal(new Set(grades.map(row=>row.team.id)).size,30);
  assert.deepEqual(grades.map(row=>row.score),grades.map(row=>row.score).sort((a,b)=>b-a));
  assert.deepEqual([...p.d.querySelectorAll('#draft-grades-rows tr')].map(row=>row.cells[3].textContent),

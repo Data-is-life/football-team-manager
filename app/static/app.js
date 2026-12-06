@@ -2569,10 +2569,13 @@ function applyDraft(data) {
 
 }
 
-function renderDraftRecap() {
+function renderDraftRecap(grade) {
   // Use the immutable selection log, not the retained roster: cuts must not
   // erase picks or replace their draft-day estimates with later ratings.
   const ownPicks = draftState.picks.filter(pick => pick.team.id === activeTeamId);
+  const gradeSummary = document.querySelector("#draft-recap-grade");
+  gradeSummary.textContent = grade ? `Draft grade ${grade}` : "";
+  gradeSummary.hidden = !grade;
   const paid = activeLineupRules >= 15;
   const head = document.querySelector("#draft-recap-table-wrap thead tr");
   head.replaceChildren(...["Round", "Pick", "Player", "Position", "Current", "Potential", ...(paid ? ["Salary / term"] : [])].map(label => {
@@ -2597,8 +2600,8 @@ function renderDraftRecap() {
 
 function renderDraft() {
   if (!draftState) return;
-  renderDraftRecap();
   const grades = draftState.complete ? draftState.grades ?? [] : [];
+  renderDraftRecap(grades.find(({ team }) => team.id === activeTeamId)?.grade);
   const gradesBody = document.querySelector("#draft-grades-rows");
   gradesBody.replaceChildren();
   for (const { team, grade, value, needs_filled } of grades) {
