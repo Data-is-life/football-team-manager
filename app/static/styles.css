@@ -312,7 +312,7 @@ a.view-tab { display: inline-flex; align-items: center; border: 1px solid var(--
 }
 
 #draft-picks { max-height: 30vh; overflow: auto; padding-left: 32px; line-height: 1.8; }
-.your-draft-pick, .your-fa-signing { color: var(--cyan); font-weight: 700; }
+.your-draft-pick, .your-draft-grade, .your-fa-signing { color: var(--cyan); font-weight: 700; }
 
 .roster-player.is-starter td:first-child { border-left: 3px solid var(--cyan); }
 .roster-player.is-starter td:nth-child(4) { font-weight: 800; color: var(--cyan); }
@@ -348,7 +348,13 @@ a.view-tab { display: inline-flex; align-items: center; border: 1px solid var(--
 .draft-recap-table caption { text-align: left; color: var(--muted); padding-bottom: 10px; font-size: 0.9rem; }
 .draft-recap-table th:nth-child(3), .draft-recap-table td:nth-child(3),
 .draft-recap-table th:nth-child(4), .draft-recap-table td:nth-child(4) { text-align: left; }
-#draft-recap-table-wrap:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+:is(#draft-recap-table-wrap, #draft-grades-table-wrap):focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.draft-grades-table th[scope="row"] { color: inherit; }
+@media (max-width: 640px) {
+  .draft-grades-table { font-size: .85rem; }
+  .draft-grades-table th { white-space: normal; overflow-wrap: anywhere; }
+  .draft-grades-table :is(th, td) { padding-inline: 5px; }
+}
 
 .development-filter { display: flex; align-items: center; gap: 8px; margin: 16px 0; }
 .development-filter input { width: auto; }

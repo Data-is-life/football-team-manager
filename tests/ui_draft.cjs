@@ -139,6 +139,10 @@ async function checks(){
  }
  assert.equal(p.state.last.complete,true);assert.equal(p.state.last.picks.length,180);assert.equal(p.state.last.available.length,20);
  const grades=p.state.last.grades;
+ const ownGradeRow=q(p,'#draft-grades-rows .your-draft-grade');
+ assert.equal(p.d.querySelectorAll('#draft-grades-rows .your-draft-grade').length,1);
+ assert.equal(ownGradeRow.cells[0].scope,'row');
+ assert.equal(ownGradeRow.cells[0].textContent,`${grades.find(row=>row.team.id===owner).team.city} (you)`);
  assert.equal(q(p,'#draft-recap-grade').textContent,`Draft grade ${grades.find(row=>row.team.id===owner).grade}`);
  assert.equal(new Set(grades.map(row=>row.team.id)).size,30);
  assert.deepEqual(grades.map(row=>row.score),grades.map(row=>row.score).sort((a,b)=>b-a));
