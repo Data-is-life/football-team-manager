@@ -2607,7 +2607,11 @@ function renderDraft() {
   for (const { team, grade, value, needs_filled } of grades) {
     const row = gradesBody.insertRow();
     const ownTeam = team.id === activeTeamId;
-    row.insertCell().textContent = ownTeam ? `${team.city} (you)` : team.city;
+    row.classList.toggle("your-draft-grade", ownTeam);
+    const teamName = document.createElement("th");
+    teamName.scope = "row";
+    teamName.textContent = ownTeam ? `${team.city} (you)` : team.city;
+    row.append(teamName);
     row.insertCell().textContent = grade;
     row.insertCell().textContent = `${value > 0 ? "+" : ""}${value.toFixed(1)}`;
     row.insertCell().textContent = needs_filled == null
