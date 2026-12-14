@@ -24,6 +24,11 @@ simulates the action and shows the final scores and player stats.
 
 1. **Draft six players.** Compare current and potential ratings with your roster
    needs. New prospects enter at ages 21–23. In new careers, each 200-player class starts with 30 prospects rated 70 or higher. Prospects remaining after round one, including UDFAs, enter at 69 or below; potential is preserved.
+   After the final pick, open the **Draft** tab to see **Your draft class** and
+   **Team draft grades**. The letter grade combines board value (where prospects
+   were picked relative to their rankings) with how much of the gap to
+   league-average starters the rookies closed. Expand **How draft grades work**
+   for the scoring details.
 2. **Sign your own players.** Renew or release expiring veterans, and sign or
    release each drafted rookie. Active contracts continue automatically. Resolve
    cap issues before opening the market.
