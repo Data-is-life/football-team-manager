@@ -3248,7 +3248,10 @@ function renderFreeAgency() {
   const players = data.available.filter(p => (!position || p.position === position)
     && (!Number.isFinite(minAge) || p.age >= minAge)
     && (!Number.isFinite(maxAge) || p.age <= maxAge)
-    && (!fitsCap || p.annual_salary <= data.profile.payroll.cap_space)).sort((a,b) => b[sort]-a[sort] || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+    && (!fitsCap || p.annual_salary <= data.profile.payroll.cap_space));
+  const direction = sort === "annual_salary" ? 1 : -1;
+  players.sort((a, b) => direction * (a[sort] - b[sort])
+    || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
   if (!players.includes(pendingFreeAgent) || !pendingFreeAgent?.affordable) pendingFreeAgent = null;
   const busy = freeAgencyBusy || cutBusy || campBusy;
   const rows = players.map(p => {
