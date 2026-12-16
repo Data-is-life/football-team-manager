@@ -1893,7 +1893,7 @@ function renderResult(data) {
       <h4>${group.group}</h4>
       <div class="mini-table-wrap" role="region" aria-label="${group.group} standings" tabindex="0">
         <table class="mini-table">
-          <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col" title="Wins">W</th><th scope="col" title="Losses">L</th><th scope="col" title="Ties">T</th><th scope="col" title="Points for">PF</th><th scope="col" title="Points against">PA</th><th scope="col" title="Home record: wins–losses–ties">Home</th><th scope="col" title="Away record: wins–losses–ties">Away</th><th scope="col" title="Current consecutive wins, losses or ties">Streak</th></tr></thead>
+          <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col" title="Wins">W</th><th scope="col" title="Losses">L</th><th scope="col" title="Ties">T</th><th scope="col" title="Points for">PF</th><th scope="col" title="Points against">PA</th><th scope="col" title="Point differential">Diff</th><th scope="col" title="Home record: wins–losses–ties">Home</th><th scope="col" title="Away record: wins–losses–ties">Away</th><th scope="col" title="Current consecutive wins, losses or ties">Streak</th></tr></thead>
           <tbody>
             ${group.teams.map((row) => `
               <tr class="${row.team.id === activeTeamId ? "selected-team" : ""}">
@@ -1904,6 +1904,7 @@ function renderResult(data) {
                 <td>${row.ties}</td>
                 <td>${row.points_for}</td>
                 <td>${row.points_against}</td>
+                <td>${row.point_differential > 0 ? "+" : ""}${row.point_differential}</td>
                 <td>${row.home_record}</td>
                 <td>${row.away_record}</td>
                 <td>${row.streak}</td>

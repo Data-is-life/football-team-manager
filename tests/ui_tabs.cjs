@@ -342,7 +342,7 @@ async function checkUI() {
    checkRankings(weekData.standings.groups.flatMap(group=>group.teams),id);
    const groupCards=d.querySelectorAll('#group-standings .standings-card');
    weekData.standings.groups.forEach((group,i)=>{
-    assert.deepEqual([...groupCards[i].querySelectorAll('th')].map(cell=>cell.textContent),['#','Team','W','L','T','PF','PA','Home','Away','Streak']);
+    assert.deepEqual([...groupCards[i].querySelectorAll('th')].map(cell=>cell.textContent),['#','Team','W','L','T','PF','PA','Diff','Home','Away','Streak']);
     const rows=groupCards[i].querySelectorAll('tbody tr');
     assert.equal(rows.length,5);
     group.teams.forEach((team,j)=>{
@@ -350,11 +350,13 @@ async function checkUI() {
      assert.equal(cells[1].querySelector('.team-roster-link').dataset.teamId,team.team.id);
      assert.ok(cells[1].textContent.startsWith(team.team.city));
      assert.equal(cells[1].querySelector('.standings-team-ratings').textContent,`OVR ${Math.round((ratings.offense+ratings.defense)/2)} · O ${Math.round(ratings.offense)} · D ${Math.round(ratings.defense)}`);
+     const differential = team.points_for - team.points_against;
+     const signedDifferential = differential > 0 ? `+${differential}` : String(differential);
      assert.deepEqual([...cells].slice(2).map(cell=>cell.textContent),
-      [team.wins,team.losses,team.ties,team.points_for,team.points_against,team.home_record,team.away_record,team.streak].map(String));
+      [team.wins,team.losses,team.ties,team.points_for,team.points_against,signedDifferential,team.home_record,team.away_record,team.streak].map(String));
      const scroll=groupCards[i].querySelector('.mini-table-wrap');
      assert.equal(scroll.tabIndex,0);assert.equal(scroll.getAttribute('aria-label'),`${group.group} standings`);
-     assert.equal(groupCards[i].querySelectorAll('th[scope="col"]').length,10);
+     assert.equal(groupCards[i].querySelectorAll('th[scope="col"]').length,11);
      assert.equal(rows[j].classList.contains('selected-team'),team.team.id===id);
     });
    });
