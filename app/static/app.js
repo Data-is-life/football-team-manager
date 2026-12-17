@@ -3187,9 +3187,13 @@ document.querySelector("#fa-review-own").addEventListener("click",()=>activateVi
 document.querySelector("#meet-payroll-floor").addEventListener("click",()=>{
   const plan=draftState?.payroll_floor_adjustment;if (!plan || !plan.allowed) return;
   document.querySelector("#floor-confirm-text").textContent=`Increase ${plan.name}'s salary by ${faMoney(plan.added_salary)} to ${faMoney(plan.annual_salary)}/year for ${plan.years} remaining years to meet the payroll minimum? The increased salary is fully guaranteed.`;
-  document.querySelector("#floor-confirmation").hidden=false;
+  document.querySelector("#floor-confirmation").hidden = false;
+  document.querySelector("#floor-cancel").focus();
 });
-document.querySelector("#floor-cancel").addEventListener("click",()=>{document.querySelector("#floor-confirmation").hidden=true;});
+document.querySelector("#floor-cancel").addEventListener("click", () => {
+  document.querySelector("#floor-confirmation").hidden = true;
+  document.querySelector("#meet-payroll-floor").focus();
+});
 document.querySelector("#floor-confirm").addEventListener("click",async()=>{
   const plan=draftState?.payroll_floor_adjustment;if (!plan || !plan.allowed || cutBusy || (activeTrainingCamp&&activeLineupRules<42)) return;
   cutBusy=true;document.querySelector("#floor-confirm").disabled=true;
