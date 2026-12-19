@@ -1491,8 +1491,12 @@ function renderRosterStats() {
     : "Defense and line stats are aggregate estimates. Tackles include sacks; pass snaps include sacks.";
   const receiving = [...(modern ? [column("receiving", "targets", "Targets")] : []), column("receiving", "receptions", "Rec"), column("receiving", "yards", "Rec Yds"),
     column("receiving", "yards_per_reception", "Y/Rec", decimal), column("receiving", "touchdowns", "Rec TD")];
-  const defense = [column("defense", "snaps", "Snaps"), column("defense", "tackles", "Tackles"),
-    column("defense", "sacks", "Sacks"), column("defense", "interceptions", "INT")];
+  const defense = [
+    ...(modern ? [] : [column("defense", "snaps", "Snaps")]),
+    column("defense", "tackles", "Tackles"),
+    column("defense", "sacks", "Sacks"),
+    column("defense", "interceptions", "INT"),
+  ];
   const columns = {
     DL: defense, LB: defense, CB: defense, S: defense,
     OL: [column("blocking", "pass_block_snaps", "Pass snaps"),
