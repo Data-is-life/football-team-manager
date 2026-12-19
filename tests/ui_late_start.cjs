@@ -45,6 +45,17 @@ async function checks(){
  assert.equal(startingContracts.filter(title=>title.includes('1-year contract')).length,8,'New careers include eight first-season expiries');
  assert.match(q(p,"#development-note").textContent,/Your rookies: 25% boom, 5% bust, 70% regular development/);
  const newCareer=save(p);assert.equal(newCareer.lineupRules,60);assert.deepEqual(p.state.lastWeek.record,{wins:3,losses:13,ties:0});assert.deepEqual(p.state.weeks,[16]);
+ q(p, '#view-roster').click();
+ q(p, '#roster-stats-button').click();
+ const defenderTotals = p.state.lastWeek.roster_stats.players.filter(player => player.defense);
+ assert.ok(defenderTotals.some(player => player.snaps > 0));
+ for (const player of defenderTotals) {
+  const row = q(p, `.roster-season-player[data-player-id="${player.player_id}"]`);
+  const headers = [...row.closest('table').querySelectorAll('th')].map(cell => cell.textContent);
+  assert.deepEqual(headers.slice(3), ['Snaps', 'Tackles', 'Sacks', 'INT']);
+  assert.deepEqual([...row.cells].slice(3).map(cell => cell.textContent),
+   [player.snaps, player.defense.tackles, player.defense.sacks, player.defense.interceptions].map(String));
+ }
  q(p,'#simulate-button').click();await until(()=>save(p).week===17);
  assert.ok([3,4].includes(p.state.lastWeek.record.wins));assert.equal(p.state.lastWeek.record.ties,0);assert.match(q(p,'#gm-regular').textContent,/^(1–0–0|0–1–0)$/);
  p.dom.window.close();
