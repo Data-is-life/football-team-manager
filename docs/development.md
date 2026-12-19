@@ -46,10 +46,24 @@ because the suites use fixed ports. For timing output:
 npm run test:ui -- --report=ui-timings.json
 ```
 
-CI runs the Python, JavaScript syntax, runner, and UI checks on pull requests and
-pushes to `main`. See [test timings](test-performance.md),
-[API/UI performance](performance.md), and [career benchmarks](../benchmarks/README.md)
-for measurement methods and limitations.
+Pull requests select checks from the changed files. Documentation-only changes
+run the required `tests` check with both suites skipped. Changes limited to the
+browser UI or its tests and runner run the JavaScript syntax, runner, and UI
+interaction checks. Backend, dependency, workflow, and unrecognized changes run
+both the Python and UI checks. Pushes to `main` and manual workflow runs always
+run both suites.
+
+To preview the checks for your committed branch changes from Bash, refresh
+`origin/main` and run:
+
+```bash
+git fetch origin main
+BASE_SHA=origin/main HEAD_SHA=HEAD python scripts/ci_changes.py select
+```
+
+See [test timings](test-performance.md), [API/UI performance](performance.md),
+and [career benchmarks](../benchmarks/README.md) for measurement methods and
+limitations.
 
 ## Deploy with Render
 
