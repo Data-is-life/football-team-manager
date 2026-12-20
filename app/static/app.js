@@ -1788,7 +1788,7 @@ function statTable(title, rows, columns) {
   return `
     <section class="stat-section">
       <h3>${title}</h3>
-      <div class="table-wrap"><table><thead><tr>${headings}</tr></thead><tbody>${body}</tbody></table></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="${title} stats"><table><thead><tr>${headings}</tr></thead><tbody>${body}</tbody></table></div>
     </section>
   `;
 }

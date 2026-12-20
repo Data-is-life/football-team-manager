@@ -154,7 +154,8 @@ th { color: var(--muted); font-weight: 700; }
   gap: 0 20px;
 }
 .player-attribute-groups h4 { margin: 12px 0 8px; }
-.player-overview .table-wrap:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.player-overview .table-wrap:focus-visible,
+.stat-section .table-wrap:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .player-overview table { font-size: .9rem; font-variant-numeric: tabular-nums; }
 .player-overview th:nth-child(2), .player-overview td:nth-child(2) { text-align: left; }
 #scout-retry { margin-bottom: 16px; }
