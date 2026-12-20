@@ -176,6 +176,12 @@ async function checkUI() {
   checkLeagueContent();
   function checkEfficiency(root,box) {
    const sections=root.querySelectorAll('.stat-section');
+   assert.deepEqual([...sections].map(section => {
+    const scroll = section.querySelector('.table-wrap');
+    assert.equal(scroll.tabIndex, 0);
+    assert.equal(scroll.getAttribute('role'), 'region');
+    return scroll.getAttribute('aria-label');
+   }), ['Passing stats', 'Rushing stats', 'Receiving stats', 'Kicking stats']);
    const fields=[['completion_percentage','yards_per_attempt','passer_rating'],['yards_per_carry'],['yards_per_reception']];
    const indexes=[[3,5,8],[3],[3]];
    ['passing','rushing','receiving'].forEach((key,i)=>{
