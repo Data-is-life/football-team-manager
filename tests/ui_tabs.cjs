@@ -121,7 +121,7 @@ async function checkUI() {
    assert.equal(d.querySelector('#overall-rating').textContent,String(Math.round((entries.find(e=>e.team.id===managedTeam).ratings.offense+entries.find(e=>e.team.id===managedTeam).ratings.defense)/2)));
   }
   checkRankings(api.rankings,id);
-  const views=['roster','game','schedule','standings','rankings','league','race','playoffs','gm','help'];
+  const views=['roster','schedule','standings','rankings','league','game','race','playoffs','gm','help'];
   assert.deepEqual([...d.querySelectorAll('.view-tab:not([hidden])')].map(tab=>tab.id),views.map(view=>`view-${view}`));
   let requests=0;
   const originalFetch=w.fetch;
@@ -162,7 +162,8 @@ async function checkUI() {
   key('help','ArrowRight','roster');
   key('schedule','End','help');
   key('gm','Home','roster');
-  key('roster','ArrowRight','game');
+  key('roster','ArrowRight','schedule');
+  key('league','ArrowRight','game');
   const rosterGroup=d.querySelector('.roster-group');rosterGroup.open=false;
   go('schedule');go('roster');assert.equal(rosterGroup.open,false);
   go('league');
