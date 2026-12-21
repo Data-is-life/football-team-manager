@@ -39,7 +39,7 @@ Python owns the league rules and schedule generation. The browser layer only ren
 - 4 remaining opponents from a rotating group
 - five-season group rotation
 - responsive schedule screen
-- eight top tabs: Roster, Game Stats, Schedule, Standings, League Results, Playoff Race, Playoffs, and GM Records
+- nine regular-season tabs in order: Roster, Schedule, Standings, Rankings, League Results, Game Stats, Playoffs, GM Records, and How to Play
 - one-click, week-by-week simulation
 - fresh fictional rosters and team ratings on each start, reproducible within one run
 - final score, team comparison, and player box scores
@@ -55,7 +55,7 @@ Python owns the league rules and schedule generation. The browser layer only ren
 - all six group standings recalculated after every simulated week
 - offense and defense ratings out of 99 for every team in Group Standings, matching the current run’s team profiles
 - a provisional 14-team playoff field: six group winners plus eight wildcards
-- League Results, Group Standings, and Playoff Race each use their own tab and show available content without hide/show buttons
+- a League Standings table above the six group tables in the Standings tab
 - a finalized playoff field after Week 17, with one-round-at-a-time postseason simulation
 - original-seed reseeding each round, higher seeds hosting, and a neutral-site championship
 - your playoff game and player box score separate from other playoff results
@@ -72,11 +72,13 @@ Overtime is a lightweight game mechanic rather than a play-by-play NFL rules imp
 
 After choosing a team, use the tabs above the content to view one screen at a time. Team identity, ratings, regular-season record, and simulation controls remain above every view. Simulating a week updates all screens while keeping the selected tab, with the latest final score in the shared status line. Game Stats shows the most recent regular-season game; playoff games and box scores appear under Playoffs.
 
+Open **Standings** after simulating a week to see all 30 teams ranked by record and tiebreakers. The **Projected seed** column shows the current 14-team playoff field, including each team's qualification route and any first-round bye. After Week 17, the column becomes **Playoff seed** and shows the final field. Group winners receive the first six seeds, so league rank and playoff seed can differ. The six group tables below show each team's home and away records and current streak.
+
 Tabs support Left/Right arrows (including wraparound), Home, and End. The tab bar scrolls horizontally on smaller screens. Views with no results explain when their data becomes available. After Week 17, choose **View playoffs** to load the field; advancing a playoff round opens the Playoffs tab. Switching tabs or canceling a team change preserves progress and collapsed roster groups. Starting another team resets the screens and returns to Schedule. Refreshing resumes the saved game.
 
 ## Roster
 
-Click any team name in Group Standings to open its scouting roster in a separate dialog. Inspect players by position, including age, current rating, and potential rating, plus the team's offense and defense ratings. Close the dialog or press Escape to return to Standings. Browsing preserves your managed team, season progress, and roster settings. A failed load can be retried inside the dialog; browsing does not simulate games.
+Click a team name in League Standings or Group Standings to open its scouting roster. Inspect players by position, including age, current rating, and potential rating, plus the team's offense and defense ratings. Close the dialog or press Escape to return to Standings. Browsing preserves your managed team, season progress, and roster settings. If the roster fails to load, retry inside the dialog.
 
 New careers start with 35 fictional players per team (lineup rules 15, save version 25). Existing 38-player careers retain their format, including future seasons and unfinished drafts: starting a new career is required for the smaller format. This avoids deleting retained veterans or draft picks and preserves completed results. Expand or collapse each position group to inspect its players, depth order, and current/potential ratings.
 
