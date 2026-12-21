@@ -48,7 +48,7 @@ async function checks(){
  // The shipped configuration is disabled, including stale/forced handlers.
  let disabled=await restore(checkpoint,false);const unchanged=raw(disabled);
  assert.equal(q(disabled,'#league-leaders-button').hidden,true);assert.equal(q(disabled,'#league-leaders-button').disabled,true);assert.equal(q(disabled,'#leaders-dialog').hidden,true);
- for(const view of ['roster','schedule','standings','league','race','playoffs','gm','help'])q(disabled,'#view-'+view).click();
+ for(const view of ['roster','schedule','standings','league','playoffs','gm','help'])q(disabled,'#view-'+view).click();
  q(disabled,'#league-leaders-button').hidden=false;q(disabled,'#league-leaders-button').disabled=false;q(disabled,'#league-leaders-button').click();
  q(disabled,'#leaders-retry').click();await disabled.w.loadLeaders();
  assert.equal(disabled.state.leaders.length,0);assert.equal(q(disabled,'#leaders-dialog').open,false);assert.equal(raw(disabled),unchanged);

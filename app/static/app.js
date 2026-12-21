@@ -16,7 +16,7 @@ let stopSeasonRequested = false;
 const resultPanel = document.querySelector("#result-panel");
 const leagueResultsSection = document.querySelector("#league-results-section");
 const standingsSection = document.querySelector("#standings-section");
-const playoffSection = document.querySelector("#playoff-section");
+const leagueStandingsSection = document.querySelector("#league-standings-section");
 const franchiseSetup = document.querySelector("#franchise-setup");
 const rosterSection = document.querySelector("#roster-section");
 const cancelTeamChange = document.querySelector("#cancel-team-change");
@@ -743,7 +743,7 @@ async function loadScoutingRoster(teamId, city) {
   }
 }
 
-document.querySelector("#group-standings").addEventListener("click", event => {
+document.querySelector("#panel-standings").addEventListener("click", event => {
   const button = event.target.closest(".team-roster-link");
   if (button) loadScoutingRoster(button.dataset.teamId, button.textContent);
 });
@@ -1735,7 +1735,7 @@ function renderSchedule(data, runSeed, { priorStandings = {}, history = [], care
   renderQualification(null);
   renderGMRecords();
   renderRetirements();
-  for (const id of ["game", "league", "standings", "race", "playoffs"]) {
+  for (const id of ["game", "league", "standings", "playoffs"]) {
     document.querySelector(`#${id}-empty`).hidden = false;
   }
   document.querySelector("#playoffs-empty p").textContent = "Playoffs begin after Week 17.";
@@ -1770,7 +1770,7 @@ function renderSchedule(data, runSeed, { priorStandings = {}, history = [], care
   resultPanel.hidden = true;
   leagueResultsSection.hidden = true;
   standingsSection.hidden = true;
-  playoffSection.hidden = true;
+  leagueStandingsSection.hidden = true;
   franchiseSetup.hidden = true;
   scheduleSection.hidden = false;
   document.querySelector("#team-name").focus({ preventScroll: true });
@@ -1921,22 +1921,32 @@ function renderResult(data) {
   `).join("");
   standingsSection.hidden = false;
 
-  document.querySelector("#playoff-title").textContent = `Playoff Race — Week ${data.week}`;
-  document.querySelector("#playoff-race").innerHTML = data.standings.playoff_race.map((row) => `
-    <tr class="${row.team.id === activeTeamId ? "selected-team" : ""}">
-      <td><span class="seed">${row.seed}</span></td>
-      <td>${row.team.city}${row.bye ? '<span class="bye-pill">Bye</span>' : ""}</td>
-      <td>${row.qualification}</td>
-      <td>${row.record}</td>
-      <td>${row.point_differential > 0 ? "+" : ""}${row.point_differential}</td>
-    </tr>
-  `).join("");
+  const standingsByTeam = new Map(data.standings.groups.flatMap(group => group.teams)
+    .map(row => [row.team.id, row]));
+  const seedsByTeam = new Map(data.standings.playoff_race.map(row => [row.team.id, row]));
+  document.querySelector("#league-standings-title").textContent = `League Standings — Week ${data.week}`;
+  document.querySelector("#league-seed-heading").textContent = data.season_complete ? "Playoff seed" : "Projected seed";
+  document.querySelector("#league-standings-rows").innerHTML = data.standings.league_order.map((teamId, index) => {
+    const { team, record, point_differential: differential } = standingsByTeam.get(teamId);
+    const seed = seedsByTeam.get(teamId);
+    const playoff = seed ? `${seed.seed} · ${seed.qualification}${seed.bye ? ' <span class="bye-pill">Bye</span>' : ""}` : "—";
+    return `
+      <tr class="${teamId === activeTeamId ? "selected-team" : ""}">
+        <td>${index + 1}</td>
+        <td><button class="team-roster-link" type="button" data-team-id="${teamId}" aria-label="View ${team.city} roster">${team.city}</button></td>
+        <td>${team.group}</td>
+        <td>${record}</td>
+        <td>${differential > 0 ? "+" : ""}${differential}</td>
+        <td>${playoff}</td>
+      </tr>
+    `;
+  }).join("");
   document.querySelector("#tiebreaker-note").textContent =
     `Tiebreakers: ${data.standings.tiebreakers.join(" → ")}`;
-  playoffSection.hidden = false;
+  leagueStandingsSection.hidden = false;
 
-  const opponentRecords = new Map(data.standings.groups.flatMap(group => group.teams)
-    .map(row => [row.team.id, `${row.wins}–${row.losses}${row.ties ? `–${row.ties}` : ""}`]));
+  const opponentRecords = new Map([...standingsByTeam].map(([teamId, row]) =>
+    [teamId, `${row.wins}–${row.losses}${row.ties ? `–${row.ties}` : ""}`]));
   for (const row of scheduleList.children) {
     row.querySelector(".opponent-record").textContent = `Record: ${opponentRecords.get(row.dataset.opponentId)}`;
   }
@@ -1952,13 +1962,12 @@ function renderResult(data) {
       `${outcome}: ${data.team.city} ${game.team_score}, ${game.opponent} ${game.opponent_score}${game.overtime ? ", overtime" : ""}`);
   }
 
-  document.querySelector("#playoff-title").textContent = data.season_complete ? "Final playoff seeds" : `Playoff Race — Week ${data.week}`;
   playoffsStart.hidden = !data.season_complete || playoffState !== null;
   currentWeek = data.week;
   updateDevelopmentRecapVisibility();
   simulateButton.disabled = data.season_complete;
   simulateButton.textContent = data.season_complete ? "Regular season complete" : `Simulate Week ${data.next_week}`;
-  for (const id of ["game", "league", "standings", "race"]) {
+  for (const id of ["game", "league", "standings"]) {
     document.querySelector(`#${id}-empty`).hidden = true;
   }
   const own = latestResult.selected_team_id === home.team.id ? home : away;
