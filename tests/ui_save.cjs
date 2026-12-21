@@ -47,7 +47,7 @@ function checkpoint(teamId,week,playoffRound=null) {
 function snapshot(p) {
  const q=sel=>p.d.querySelector(sel).textContent;
  return {roster:q('#roster-groups'),schedule:q('#schedule'),record:q('#season-record'),
-  standings:q('#group-standings'),race:q('#playoff-race'),bracket:q('#playoff-bracket'),
+  standings:q('#group-standings'),leagueStandings:q('#league-standings-rows'),bracket:q('#playoff-bracket'),
   outcome:q('#postseason-status'),qualification:q('#qualification-status'),game:q('#result-panel')};
 }
 async function checks() {
