@@ -29,7 +29,7 @@ function page(checkpoint,options={}){
 }
 async function restore(checkpoint,options){const p=page(checkpoint,options);await until(()=>/restored|could not/.test(q(p,'#save-status').textContent));assert.match(q(p,'#save-status').textContent,/restored/);p.state.weeks=[];p.state.other=[];p.state.saved=[];return p}
 async function finished(p,week=17){await until(()=>save(p).week===week&&q(p,'#stop-season').hidden)}
-function snapshot(p){return ['#season-record','#schedule','#roster-groups','#standings-section','#playoff-section','#gm-regular','#qualification-status'].map(id=>q(p,id).textContent)}
+function snapshot(p){return ['#season-record','#schedule','#roster-groups','#standings-section','#league-standings-section','#gm-regular','#qualification-status'].map(id=>q(p,id).textContent)}
 function openConfirmation(p, count=17-save(p).week) {
  const before=raw(p),requests=p.state.weeks.length;
  assert.equal(q(p,'#simulation-more').hidden,false);

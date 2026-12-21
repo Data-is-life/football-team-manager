@@ -195,6 +195,7 @@ def standings_through_week(season: int, week: int, run_seed: int = 0,
     return {
         "week": week,
         "groups": group_tables,
+        "league_order": _rank_teams(list(standings), standings, season, run_seed),
         "playoff_race": playoff_race,
         "tiebreakers": [
             "Head-to-head",

@@ -121,7 +121,7 @@ async function checkUI() {
    assert.equal(d.querySelector('#overall-rating').textContent,String(Math.round((entries.find(e=>e.team.id===managedTeam).ratings.offense+entries.find(e=>e.team.id===managedTeam).ratings.defense)/2)));
   }
   checkRankings(api.rankings,id);
-  const views=['roster','schedule','standings','rankings','league','game','race','playoffs','gm','help'];
+  const views=['roster','schedule','standings','rankings','league','game','playoffs','gm','help'];
   assert.deepEqual([...d.querySelectorAll('.view-tab:not([hidden])')].map(tab=>tab.id),views.map(view=>`view-${view}`));
   let requests=0;
   const originalFetch=w.fetch;
@@ -152,7 +152,7 @@ async function checkUI() {
   assert.deepEqual([...d.querySelectorAll('#rankings-rows tr')].map(row=>[row.children[1].textContent,row.children[2].textContent]),[['Alpha','76'],['Zulu','76']]);
   assert.equal(w.localStorage.getItem('arcade-league-save'),rankingsSave);
   w.renderRankings(api.rankings);checkRankings(api.rankings,id);
-  for(const view of ['game','league','standings','race','playoffs']) assert.equal(d.querySelector(`#${view}-empty`).hidden,false);
+  for(const view of ['game','league','standings','playoffs']) assert.equal(d.querySelector(`#${view}-empty`).hidden,false);
   function key(from,key,to) {
    const button=d.querySelector(`#view-${from}`);button.focus();
    button.dispatchEvent(new w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
@@ -164,12 +164,13 @@ async function checkUI() {
   key('gm','Home','roster');
   key('roster','ArrowRight','schedule');
   key('league','ArrowRight','game');
+  key('game','ArrowRight','playoffs');
   const rosterGroup=d.querySelector('.roster-group');rosterGroup.open=false;
   go('schedule');go('roster');assert.equal(rosterGroup.open,false);
   go('league');
   d.querySelector('#change-team-button').click();d.querySelector('#cancel-team-change').click();checkView('league');
   function checkLeagueContent() {
-   for(const [buttonId,contentId] of [['league-results-toggle','league-results'],['standings-toggle','group-standings'],['playoff-race-toggle','playoff-race-content']]) {
+   for(const [buttonId,contentId] of [['league-results-toggle','league-results'],['standings-toggle','group-standings'],['league-standings-toggle','league-standings-rows']]) {
     assert.equal(d.getElementById(buttonId),null);
     assert.equal(d.getElementById(contentId).hidden,false);
    }
@@ -273,13 +274,29 @@ async function checkUI() {
    assert.equal(d.querySelector('#draft-button').hidden,true);
    checkView(selected);
    assert.match(d.querySelector('#season-status').textContent,new RegExp(`Week ${week} final:`));
-   for(const name of ['game','league','standings','race']) assert.equal(d.querySelector(`#${name}-empty`).hidden,true);
+   for(const name of ['game','league','standings']) assert.equal(d.querySelector(`#${name}-empty`).hidden,true);
    checkLeagueContent();
    assert.equal(d.querySelectorAll('#league-results article').length,14);
    assert.equal(d.querySelectorAll('#group-standings article').length,6);
-   assert.equal(d.querySelectorAll('#playoff-race tr').length,14);
    assert.match(d.querySelector('#league-results-title').textContent,new RegExp(`Week ${week}$`));
    const weekData=await (await fetch(base+`/api/season/${id}/week/${week}?season=1&run_seed=${fixtureSeed}`)).json();
+   const leagueRows = [...d.querySelectorAll('#league-standings-rows tr')];
+   assert.equal(leagueRows.length, 30);
+   const seedByTeam = new Map(weekData.standings.playoff_race.map(row => [row.team.id, row]));
+   const recordByTeam = new Map(weekData.standings.groups.flatMap(group => group.teams)
+    .map(row => [row.team.id, row.record]));
+   assert.equal(d.querySelector('#league-seed-heading').textContent, week === 17 ? 'Playoff seed' : 'Projected seed');
+   assert.equal(d.querySelectorAll('#league-standings-rows .bye-pill').length, 2);
+   leagueRows.forEach((row, index) => {
+    const teamId = row.querySelector('button').dataset.teamId;
+    const seed = seedByTeam.get(teamId);
+    assert.equal(teamId, weekData.standings.league_order[index]);
+    assert.equal(row.cells[0].textContent, String(index + 1));
+    assert.equal(row.cells[3].textContent, recordByTeam.get(teamId));
+    assert.equal(row.cells[5].textContent.trim(), seed
+     ? `${seed.seed} · ${seed.qualification}${seed.bye ? ' Bye' : ''}` : '—');
+    assert.equal(row.classList.contains('selected-team'), teamId === id);
+   });
    if(index===0 && week===1) {
     go('standings');
     const links=[...d.querySelectorAll('#group-standings .team-roster-link')];
@@ -507,10 +524,10 @@ async function checkUI() {
   assert.equal(advance.disabled,true);assert.equal(d.querySelector('#qualification-status').textContent,qualificationText,'Regular-season qualification remains accurate through the playoffs');
   assert.match(d.querySelector('#champion-banner').textContent,new RegExp(finished.champion.team.city));
   if(index===2) assert.match(d.querySelector('#postseason-status').textContent,/champions/);
-  go('race');
+  go('standings');
   d.querySelector('#change-team-button').click();
   d.querySelector('#cancel-team-change').click();
-  checkView('race');
+  checkView('standings');
   assert.equal(d.querySelector('#roster-stats-button').getAttribute('aria-pressed'),'true');
   assert.equal(d.querySelector('#roster-competition').value,'playoffs');
   assert.equal(advance.textContent,'Postseason complete');

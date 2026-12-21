@@ -97,6 +97,19 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(len({row["team"]["id"] for row in rows}), 30)
         self.assertTrue(all(row["wins"] + row["losses"] + row["ties"] == 5 for row in rows))
 
+    def test_league_order_includes_all_teams_ranked_by_record(self) -> None:
+        data = standings_through_week(season=1, week=7)
+        rows = {
+            row["team"]["id"]: row
+            for group in data["groups"]
+            for row in group["teams"]
+        }
+        order = data["league_order"]
+        self.assertEqual(len(order), 30)
+        self.assertEqual(set(order), rows.keys())
+        scores = [2 * rows[team_id]["wins"] + rows[team_id]["ties"] for team_id in order]
+        self.assertEqual(scores, sorted(scores, reverse=True))
+
     def test_playoff_race_has_six_winners_and_eight_wildcards(self) -> None:
         race = standings_through_week(season=1, week=7)["playoff_race"]
         self.assertEqual(len(race), 14)

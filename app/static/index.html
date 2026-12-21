@@ -106,7 +106,6 @@
             <button id="view-rankings" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-rankings" tabindex="-1">Rankings</button>
             <button id="view-league" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-league" tabindex="-1">League Results</button>
             <button id="view-game" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-game" tabindex="-1">Game Stats</button>
-            <button id="view-race" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-race" tabindex="-1">Playoff Race</button>
             <button id="view-playoffs" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-playoffs" tabindex="-1">Playoffs</button>
             <button id="view-gm" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-gm" tabindex="-1">GM Records</button>
             <button id="view-help" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-help" tabindex="-1">How to Play</button>
@@ -412,7 +411,20 @@
           </div>
           <div id="panel-standings" class="view-panel" role="tabpanel" aria-labelledby="view-standings" tabindex="0" hidden>
             <button id="league-leaders-button" hidden class="secondary-button" type="button" aria-haspopup="dialog" aria-controls="leaders-dialog">League leaders</button>
-            <div id="standings-empty" class="empty-state"><h2>Group Standings</h2><p>Simulate Week 1 to see updated standings for all six groups.</p></div>
+            <div id="standings-empty" class="empty-state"><h2>Standings</h2><p>Simulate Week 1 to see league and group standings.</p></div>
+            <section id="league-standings-section" class="standings-section" aria-labelledby="league-standings-title" hidden>
+              <div class="section-title-row">
+                <h3 id="league-standings-title">League Standings</h3>
+                <span>All 30 teams</span>
+              </div>
+              <p class="roster-note">Teams are ranked by record and tiebreakers. Playoff seeds account for group winners.</p>
+              <div class="mini-table-wrap" role="region" aria-labelledby="league-standings-title" tabindex="0">
+                <table class="mini-table">
+                  <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Group</th><th scope="col">Record</th><th scope="col" title="Point differential">Diff</th><th scope="col" id="league-seed-heading">Projected seed</th></tr></thead>
+                  <tbody id="league-standings-rows"></tbody>
+                </table>
+              </div>
+            </section>
             <section id="standings-section" class="standings-section" hidden>
               <div class="section-title-row">
                 <div>
@@ -433,30 +445,6 @@
                   <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">Overall</th><th scope="col">Offense</th><th scope="col">Defense</th></tr></thead>
                   <tbody id="rankings-rows"></tbody>
                 </table>
-              </div>
-            </section>
-          </div>
-          <div id="panel-race" class="view-panel" role="tabpanel" aria-labelledby="view-race" tabindex="0" hidden>
-            <div id="race-empty" class="empty-state"><h2>Playoff Race</h2><p>Simulate Week 1 to see the provisional playoff field and tiebreakers.</p></div>
-            <section id="playoff-section" class="playoff-section" hidden>
-              <div class="section-title-row">
-                <div>
-                  <p class="eyebrow">If the season ended today</p>
-                  <h3 id="playoff-title">Playoff Race</h3>
-                </div>
-                <span>14 teams</span>
-              </div>
-
-<div id="playoff-race-content">
-                <div class="playoff-table-wrap">
-                  <table class="playoff-table">
-                    <thead>
-                      <tr><th>Seed</th><th>Team</th><th>Path</th><th>Record</th><th>Diff</th></tr>
-                    </thead>
-                    <tbody id="playoff-race"></tbody>
-                  </table>
-                </div>
-
               </div>
             </section>
           </div>
