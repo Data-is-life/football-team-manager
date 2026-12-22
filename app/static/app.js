@@ -314,8 +314,16 @@ function readSave() {
     && changes.every((entry, i) => entry && integer(entry.week, 1, 21)
       && (!i || entry.week > changes[i-1].week) && Array.isArray(entry.starters)
       && [0, 22].includes(entry.starters.length) && ids(entry.starters));
-  if (!validChanges(save.lineupChanges) || save.lineupChanges.some(entry => entry.week > (save.week < 17 ? save.week + 1 : 18 + (save.playoffRound ?? 0)))
+  const nextWeek = save.week < 17 ? save.week + 1 : 18 + (save.playoffRound ?? 0);
+  if (!validChanges(save.lineupChanges) || save.lineupChanges.some(entry => entry.week > nextWeek)
       || !save.career.every(step => validChanges(step.lineup_changes ?? []))) throw new Error("Invalid starter save");
+  const validDrops = drops => Array.isArray(drops) && drops.length <= 44
+    && drops.every((drop, i) => drop && integer(drop.week, 1, 22)
+      && typeof drop.player_id === "string" && drop.player_id.length > 0
+      && (!i || drop.week >= drops[i - 1].week));
+  save.seasonDrops ??= [];
+  if (!validDrops(save.seasonDrops) || save.seasonDrops.some(drop => drop.week > nextWeek)
+      || !save.career.every(step => validDrops(step.season_drops ?? []))) throw new Error("Invalid release history");
   if (save.version < 14) save.careerStartWeek = 1;
   if (![1, 17].includes(save.careerStartWeek) || (save.careerStartWeek === 17 && save.season === 1 && save.week < 16)) throw new Error("Invalid career start");
   const oneGame = record => record && [record.wins, record.losses, record.ties].every(value => integer(value, 0, 1))
@@ -615,9 +623,6 @@ async function resumeProgress() {
   }
   if (!save) return;
   save.restoreId = globalThis.crypto?.randomUUID?.();
-  const savedSeasonDrops = save.seasonDrops ?? [];
-  const validDrops = drops => Array.isArray(drops)&&drops.length<=44&&drops.every((d,i)=>Number.isInteger(d.week)&&d.week>=1&&d.week<=22&&typeof d.player_id==='string'&&d.player_id.length>0&&(!i||d.week>=drops[i-1].week));
-  if(!validDrops(savedSeasonDrops)||savedSeasonDrops.some(d=>d.week>(save.week<17?save.week+1:18+(save.playoffRound??0)))||!save.career.every(step=>validDrops(step.season_drops??[])))throw new Error('Invalid release history');
   save.lineupChanges = automaticFutureLineups(save);
   restoring = true;
   const submit = form.querySelector('button[type="submit"]');
