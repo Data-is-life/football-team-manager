@@ -80,6 +80,16 @@ async function checks() {
  assert.equal(JSON.parse(saved(p)).welcomeDismissed,true);
  const first=saved(p);p.dom.window.close();
  const current=JSON.parse(first);
+ for (const seasonDrops of [[null], [{week:18,player_id:'released-player'}]]) {
+  const invalid = JSON.stringify({...current, seasonDrops});
+  p = page(invalid, {historicalFixture:false});
+  const teamSelect = p.d.querySelector('#team-select');
+  await until(() => /could not be read/.test(status(p)) || teamSelect.options[0]?.text === 'Unavailable');
+  assert.match(status(p), /could not be read/);
+  assert.equal(teamSelect.options.length, 31, 'A corrupt release history must leave the team picker available');
+  assert.equal(saved(p), invalid, 'Validation must preserve the saved career');
+  p.dom.window.close();
+ }
  for (const retired of [
   {...current,version:60,lineupRules:59},
   {...current,lineupRules:59},
