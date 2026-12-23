@@ -304,7 +304,7 @@ async function checkUI() {
     assert.deepEqual(new Set(links.map(button=>button.dataset.teamId)),new Set(teams.map(team=>team.id)));
     const before={roster:d.querySelector('#roster-groups').innerHTML,team:d.querySelector('#team-name').textContent,record:d.querySelector('#season-record').textContent,week:d.querySelector('#simulate-button').textContent,seedCalls:randomCalls};
     const dialog=d.querySelector('#team-roster-dialog');
-    const target=links.find(button=>button.dataset.teamId!==id);
+    const target=links.find(button=>button.dataset.teamId!==id && !seedByTeam.has(button.dataset.teamId));
     target.click();
     await until(()=>d.querySelectorAll('#scout-groups .roster-player').length===38);
     assert.equal(dialog.open,true);
@@ -321,6 +321,18 @@ async function checkUI() {
     d.querySelector('#scout-close').click();
     assert.equal(dialog.open,false);
     assert.equal(d.querySelector('#scout-groups').children.length,0);
+    const beforeLeagueScout = w.localStorage.getItem('arcade-league-save');
+    const leagueLink = d.querySelector(`#league-standings-rows button[data-team-id="${profile.team.id}"]`);
+    assert.ok(leagueLink, 'Teams outside the playoff field can be scouted from league standings');
+    leagueLink.click();
+    assert.equal(dialog.open, true);
+    await until(() => d.querySelectorAll('#scout-groups .roster-player').length === profile.roster.length);
+    assert.equal(d.querySelector('#scout-title').textContent, `${profile.team.city} roster`);
+    assert.deepEqual([...d.querySelectorAll('#scout-groups .roster-player')].map(row => row.dataset.playerId),
+     profile.roster.map(player => player.id));
+    d.querySelector('#scout-close').click();
+    checkView('standings');
+    assert.equal(w.localStorage.getItem('arcade-league-save'), beforeLeagueScout);
     go('rankings');
     const beforeRankingsScout=w.localStorage.getItem('arcade-league-save');
     d.querySelector(`#rankings-rows button[data-team-id="${target.dataset.teamId}"]`).click();
