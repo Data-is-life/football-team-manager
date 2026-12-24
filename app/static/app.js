@@ -3262,13 +3262,16 @@ function renderFreeAgency() {
   document.querySelector("#fa-status").textContent = `${activeLineupRules>=42 ? "Free agency" : `Your turn · Wave ${data.wave}`} · ${priceNote} · Cap space ${faMoney(data.profile.payroll.cap_space)} · ${data.profile.roster.length}/38 players`;
   const sort = document.querySelector("#fa-sort").value;
   const position = document.querySelector("#fa-position").value;
-  const minAge = document.querySelector("#fa-age-min").valueAsNumber;
+  const minAgeInput = document.querySelector("#fa-age-min");
   const maxAgeInput = document.querySelector("#fa-age-max");
+  const ageInputs = [minAgeInput, maxAgeInput];
+  const minAge = minAgeInput.valueAsNumber;
   const maxAge = maxAgeInput.valueAsNumber;
-  const reversedAgeRange = minAge > maxAge;
+  const invalidAge = ageInputs.some(input => !input.validity.valid);
+  const reversedAgeRange = !invalidAge && minAge > maxAge;
   const fitsCap = document.querySelector("#fa-cap-space").value === "fits";
-  clearFreeAgentFilters.disabled = !freeAgentFilterIds.some(id => document.getElementById(id).value);
-  const players = data.available.filter(p => (!position || p.position === position)
+  clearFreeAgentFilters.disabled = !invalidAge && !freeAgentFilterIds.some(id => document.getElementById(id).value);
+  const players = invalidAge || reversedAgeRange ? [] : data.available.filter(p => (!position || p.position === position)
     && (!Number.isFinite(minAge) || p.age >= minAge)
     && (!Number.isFinite(maxAge) || p.age <= maxAge)
     && (!fitsCap || p.annual_salary <= data.profile.payroll.cap_space));
@@ -3312,16 +3315,23 @@ function renderFreeAgency() {
     panel.insertBefore(faConfirmation, panel.querySelector(".table-wrap"));
   }
   const empty = document.querySelector("#fa-empty");
-  if (reversedAgeRange) {
+  if (invalidAge) {
+    empty.textContent = `Enter a whole-number age of ${minAgeInput.min} or older.`;
+  } else if (reversedAgeRange) {
     empty.textContent = "Age to must be at least Age from.";
-    maxAgeInput.setAttribute("aria-invalid", "true");
-    maxAgeInput.setAttribute("aria-describedby", empty.id);
   } else {
     empty.textContent = data.available.length
       ? "No available players match these filters."
       : "There are no free agents available.";
-    maxAgeInput.removeAttribute("aria-invalid");
-    maxAgeInput.removeAttribute("aria-describedby");
+  }
+  for (const input of ageInputs) {
+    if (!input.validity.valid || (input === maxAgeInput && reversedAgeRange)) {
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", empty.id);
+    } else {
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+    }
   }
   empty.hidden = rows.length > 0;
   document.querySelector("#fa-pass").disabled = freeAgencyBusy || cutBusy || campBusy;
