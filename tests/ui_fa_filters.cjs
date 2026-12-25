@@ -17,6 +17,19 @@ const change=(id,value)=>{q(id).value=value;q(id).dispatchEvent(new w.Event(id.i
 assert.deepEqual(ids(),['over','edge','young','other','old']);
 assert.equal(q('#fa-clear-filters').disabled,true);
 const before=w.localStorage.getItem('arcade-league-save'),calls=requests;
+for(const [id,value] of [['#fa-age-min','17'],['#fa-age-max','25.5']]) {
+ change(id,value);
+ assert.deepEqual(ids(),[]);
+ assert.equal(q('#fa-empty').hidden,false);
+ assert.match(q('#fa-empty').textContent,/whole-number age of 18 or older/);
+ assert.equal(q(id).getAttribute('aria-invalid'),'true');
+ assert.equal(q(id).getAttribute('aria-describedby'),'fa-empty');
+ q('#fa-clear-filters').click();
+ assert.equal(q(id).hasAttribute('aria-invalid'),false);
+ assert.equal(q(id).hasAttribute('aria-describedby'),false);
+ assert.equal(q('#fa-empty').hidden,true);
+ assert.deepEqual(ids(),['over','edge','young','other','old']);
+}
 change('#fa-age-min','25');assert.deepEqual(ids(),['over','edge','other','old']);
 change('#fa-age-max','29');assert.deepEqual(ids(),['over','edge','other']);
 change('#fa-position','QB');assert.deepEqual(ids(),['over','edge']);
