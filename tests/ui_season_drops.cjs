@@ -15,13 +15,26 @@ async function checks(){
  let p=await page({version:51,welcomeDismissed:true,ownerUpdateDismissed:0,draftRounds:6,careerStartWeek:1,lineupChanges:[],contracts:false,gmExtensionRules:2,teamId:'seattle',runSeed:1234,season:1,week:3,lineupRules:50,developmentStart:1,rebuildTeam:'seattle',priorStandings:{},history:[],draftChoices:null,dropped:[],career:[],playoffRound:null});
  q(p,'#view-roster').click();assert.equal(q(p,'#roster-management').hidden,false);
  const record=q(p,'#season-record').textContent;
- const button=q(p,'#roster-groups [data-position="QB"] [data-drop-id]:not([disabled])');assert.ok(button);const id=button.dataset.dropId;
+ const readStarterStats = () => {
+  q(p,'#view-roster').click();
+  q(p,'#roster-stats-button').click();
+  const games = q(p,'#roster-stats-status').textContent;
+  const row = q(p,'#roster-groups [data-position="QB"] .roster-season-player');
+  const stats = {games, cells:[...row.cells].map(cell=>cell.textContent)};
+  q(p,'#roster-ratings-button').click();
+  return stats;
+ };
+ const starterStats = readStarterStats();
+ assert.match(starterStats.games,/3 team games recorded/);
+ const button=q(p,'#roster-groups [data-position="QB"] .roster-player:not(.is-starter) [data-drop-id]:not([disabled])');assert.ok(button);const id=button.dataset.dropId;
  button.click();assert.match(q(p,'#cut-confirm-text').textContent,/current roster/);q(p,'#cut-cancel').click();assert.equal(p.state.calls,0);
  q(p,`[data-drop-id="${id}"]`).click();p.state.fail=true;q(p,'#cut-confirm').click();await until(()=>!q(p,'#cut-error').hidden);assert.equal(save(p).seasonDrops,undefined);
  p.state.fail=false;q(p,'#cut-confirm').click();q(p,'#cut-confirm').click();await until(()=>save(p).seasonDrops?.length===1&&!q(p,'#simulate-button').disabled);
  assert.equal(p.state.calls,2);assert.equal(save(p).seasonDrops[0].week,4);assert.equal(q(p,`[data-player-id="${id}"]`),null);assert.equal(q(p,'#season-record').textContent,record);
  assert.equal(q(p,'#roster-groups [data-position="QB"] [data-drop-id]').disabled,true);
+ assert.deepEqual(readStarterStats(), starterStats, 'Releasing a reserve preserves completed games and starter production');
  let raw=save(p);p.dom.window.close();p=await page(raw);assert.equal(q(p,`[data-player-id="${id}"]`),null);assert.equal(q(p,'#season-record').textContent,record);
+ assert.deepEqual(readStarterStats(), starterStats, 'Reload preserves the same production');
  q(p,'#simulate-button').click();await until(()=>{if(!q(p,'#error').hidden)throw Error(q(p,'#error').textContent);return save(p).week===4;});assert.equal(q(p,'#error').hidden,true);
  // Drop legal reserves until the hard total minimum, then every release is disabled.
  q(p,'#view-roster').click();
