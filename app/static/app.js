@@ -1442,13 +1442,15 @@ function renderDevelopmentRecap() {
 document.querySelector("#development-close").addEventListener("click", () => developmentDialog.close());
 document.querySelector("#development-show-unchanged").addEventListener("change", renderDevelopmentRecap);
 
-function renderTeamProfile(profile, latestDraftSeason = activeSeason) {
+function renderTeamProfile(profile, latestDraftSeason = activeSeason, { preserveStats = false } = {}) {
   rookieSeason = latestDraftSeason;
   rosterProfile = profile;
   renderPayroll();
-  rosterMode = "ratings";
-  rosterCompetition.value = "regular";
-  rosterTotals = { regular: profile.roster_stats, playoffs: profile.roster_stats };
+  if (!preserveStats) {
+    rosterMode = "ratings";
+    rosterCompetition.value = "regular";
+    rosterTotals = { regular: profile.roster_stats, playoffs: profile.roster_stats };
+  }
   document.querySelector("#overall-rating").textContent = ratingLabel(overallRating(profile.ratings));
   renderRankings(profile.rankings ?? []);
   document.querySelector("#offense-rating").textContent = ratingLabel(profile.ratings.offense);
@@ -3027,7 +3029,9 @@ document.querySelector("#cut-confirm").addEventListener("click", async () => {
       const drops=[...activeSeasonDrops,{week:currentWeek<17?currentWeek+1:18+(playoffState?.completed_round??0),player_id:pendingCut}];
       data=await careerRequest('season_drop',{season_drops:drops,week:currentWeek<17?currentWeek+1:18,round_number:playoffState?.completed_round??0});
       if(data.team?.id!==activeTeamId||data.run_seed!==activeRunSeed||data.lineup_rules!==activeLineupRules||data.roster.some(p=>p.id===pendingCut))throw new Error('The release could not be loaded correctly. Please try again.');
-      renderTeamProfile(data);activeSeasonDrops=drops;
+      // The release response contains the updated roster and empty stat totals.
+      renderTeamProfile(data, activeSeason, { preserveStats: true });
+      activeSeasonDrops = drops;
     } else if(activeLineupRules>=42&&!ownSigningState?.complete){
       data=await careerRequest('own_players',{manual_picks:activeDraftChoices,own_actions:[...activeOwnActions,{kind,player_id:pendingCut}]});
     } else if (activeLineupRules>=48) {
