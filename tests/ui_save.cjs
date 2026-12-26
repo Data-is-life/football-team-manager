@@ -76,7 +76,12 @@ async function checks() {
  assert.equal(new Set([...p.d.querySelectorAll('[id]')].map(n=>n.id)).size,p.d.querySelectorAll('[id]').length);
  assert.ok([...p.d.querySelectorAll('#rating-method,#development-note,#contract-rules,#draft-format,#rotation-note,#tiebreaker-note')].every(node=>node.closest('#panel-help')));
  assert.equal(saved(p),undismissed,'Opening help must not change a save');
+ p.d.querySelector('#view-roster').click();
+ p.d.querySelector('#roster-groups .player-profile-link').click();
+ assert.equal(p.d.querySelector('#player-overview').hidden,false);
+ p.d.querySelector('#welcome-dismiss').focus();
  p.d.querySelector('#welcome-dismiss').click();assert.equal(p.d.querySelector('#career-welcome').hidden,true);
+ assert.equal(p.d.activeElement,p.d.querySelector('#player-overview-name'));
  assert.equal(JSON.parse(saved(p)).welcomeDismissed,true);
  const first=saved(p);p.dom.window.close();
  const current=JSON.parse(first);
