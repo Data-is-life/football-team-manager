@@ -519,7 +519,7 @@ document.querySelector("#owner-update-dismiss").addEventListener("click", () => 
   if (!activeContracts || careerEnded() || document.querySelector("#owner-update").hidden) return;
   ownerUpdateDismissed = activeSeason;
   document.querySelector("#owner-update").hidden = true;
-  document.querySelector('.view-tab[aria-selected="true"]').focus({ preventScroll: true });
+  focusAfterNoticeDismissal();
   saveProgress();
 });
 
@@ -854,7 +854,7 @@ function renderWelcome() {
 document.querySelector("#welcome-dismiss").addEventListener("click", () => {
   welcomeDismissed = true;
   renderWelcome();
-  document.querySelector('.view-tab[aria-selected="true"]').focus({ preventScroll: true });
+  focusAfterNoticeDismissal();
   saveProgress();
 });
 document.querySelector("#welcome-help").addEventListener("click", () => activateView("help", { focus: true }));
@@ -944,6 +944,12 @@ function restoreCareerLocation({ popped = false } = {}) {
   if (!view) return;
   activateView(view, { playerId: player?.[1], navigation: popped ? "pop" : "replace" });
   if (popped || player) focusCareerPage();
+}
+
+function focusAfterNoticeDismissal() {
+  const target = document.querySelector('.view-tab[aria-selected="true"]')
+    ?? document.querySelector("#player-overview:not([hidden]) #player-overview-name");
+  target?.focus({ preventScroll: true });
 }
 
 function focusCareerPage() {

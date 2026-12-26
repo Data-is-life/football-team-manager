@@ -58,7 +58,11 @@ async function checks(){
  p=await restore(checkpoint(missed));assert.match(q(p,'#owner-feedback').textContent,/disappointed.*monitored closely/);assert.equal(q(p,'#gm-contract').dataset.outcome,'warning');
  assert.equal(q(p,'#owner-update').hidden,false);assert.match(q(p,'#owner-update-text').textContent,/disappointed/);
  const beforeDetails=raw(p);q(p,'#owner-update-details').click();assert.equal(q(p,'#panel-gm').hidden,false);assert.equal(raw(p),beforeDetails);
+ q(p,'#view-roster').click();q(p,'#roster-groups .player-profile-link').click();
+ assert.equal(q(p,'#player-overview').hidden,false);
+ q(p,'#owner-update-dismiss').focus();
  q(p,'#owner-update-dismiss').click();assert.equal(q(p,'#owner-update').hidden,true);assert.equal(save(p).ownerUpdateDismissed,1);
+ assert.equal(p.d.activeElement,q(p,'#player-overview-name'));
  const dismissed=save(p);p.dom.window.close();p=await restore(dismissed);assert.equal(q(p,'#owner-update').hidden,true,'Dismissed owner update stays dismissed after reload');
  const missedRow=regular.standings.groups.flatMap(g=>g.teams).find(row=>row.team.id===missed);
  assert.match(q(p,'#contract-status').textContent,new RegExp(`Season ${missedRow.wins>missedRow.losses?5:4}`));p.dom.window.close();
