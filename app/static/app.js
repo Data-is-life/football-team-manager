@@ -2425,17 +2425,13 @@ function renderPostseason(data) {
   playoffSimulate.disabled = careerEnded() || data.postseason_complete;
   playoffSimulate.textContent = careerEnded() ? "Career over" : data.upcoming ? `Simulate ${data.upcoming.name}` : "Postseason complete";
 
-  const latestRound = data.rounds.at(-1);
-  const selectedGame = latestRound?.games.find(game =>
-    game.home.team.id === activeTeamId || game.away.team.id === activeTeamId);
   const ownGame = document.querySelector("#your-playoff-game");
-  ownGame.hidden = !selectedGame;
-  if (selectedGame) {
-    const side = selectedGame.home.team.id === activeTeamId ? "home" : "away";
-    const won = selectedGame.winner.team.id === activeTeamId;
-    ownGame.innerHTML = `<h3>Your ${latestRound.name} game · ${won ? "Win" : "Loss"}</h3>
-      ${playoffGameCard(selectedGame)}
-      <details><summary>Your player box score</summary><div class="player-stats">${playerStatsMarkup(selectedGame.result[side])}</div></details>`;
+  ownGame.hidden = !latestOwn;
+  if (latestOwn) {
+    const { round, game } = latestOwn;
+    ownGame.innerHTML = `<h3>Your ${round.name} game · ${won ? "Win" : "Loss"}</h3>
+      ${playoffGameCard(game)}
+      <details><summary>Your player box score</summary><div class="player-stats">${playerStatsMarkup(game.result[ownSide])}</div></details>`;
   }
   renderPlayoffBracket(data);
   renderRetirements();

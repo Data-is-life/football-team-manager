@@ -225,7 +225,7 @@ The separate usage random stream preserves existing scores and playoff outcomes 
 
 After Week 17, the final standings determine the six group winners and eight wildcards. Original seeds remain fixed through the postseason.
 
-The Playoffs tab shows Wild Card, Quarterfinals, Semifinals, and Championship side by side. Scroll the bracket horizontally on smaller screens, or focus it to scroll with the keyboard. Completed rounds keep their scores and winner markers; the next round shows its actual matchups, while later rounds show placeholders until reseeding. The two Wild Card byes remain visible throughout the postseason. Your team retains its highlight and badge, including after elimination. Your latest-round game and player box score appear below the bracket.
+The Playoffs tab shows Wild Card, Quarterfinals, Semifinals, and Championship side by side. Scroll the bracket horizontally on smaller screens, or focus it to scroll with the keyboard. Completed rounds keep their scores and winner markers; the next round shows its actual matchups, while later rounds show placeholders until reseeding. The two Wild Card byes remain visible throughout the postseason. Your team retains its highlight and badge, including after elimination. Your most recent playoff game and player box score stay below the bracket as later rounds finish.
 
 Round arrows show tournament progression, rather than fixed game-to-game paths: opponents are reassigned by original seed after each round. The bracket does not reveal future results or change simulation rules.
 
