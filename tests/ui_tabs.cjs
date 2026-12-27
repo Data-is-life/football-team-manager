@@ -480,10 +480,9 @@ async function checkUI() {
     assert.equal(placeholders.length,known?0:[6,4,2,1][i]);
     placeholders.forEach(card=>assert.equal(card.querySelectorAll('[data-team-id]').length,0,'Future opponents must not be predicted before reseeding'));
    });
-   const latest=state.rounds.at(-1)?.games??[];
-   const own=latest.filter(game=>game.home.team.id===id||game.away.team.id===id);
-   // The last own game remains in the hidden holder after elimination.
-   if(own.length) checkGames('#your-playoff-game',own);
+   const latestOwn=state.rounds.flatMap(round=>round.games)
+    .filter(game=>game.home.team.id===id||game.away.team.id===id).at(-1);
+   if(latestOwn) checkGames('#your-playoff-game',[latestOwn]);
    const byes=d.querySelectorAll('#playoff-bracket .bracket-bye .playoff-team-name');
    const expectedByes=state.field.filter(entry=>entry.bye);
    assert.equal(byes.length,2);
@@ -511,23 +510,23 @@ async function checkUI() {
    assert.equal(d.querySelector('#draft-button').hidden,!state.postseason_complete);
    assert.equal(d.querySelector('#starter-editor'),null);assert.equal(d.querySelector('#auto-starters'),null);
    go('roster');checkRoster(state.roster_stats,'playoffs');checkRoster(regularFinal,'regular');checkRoster(state.roster_stats,'playoffs');go('playoffs');
-   const latest=state.rounds.at(-1);
-   const own=latest.games.find(g=>g.home.team.id===id||g.away.team.id===id);
-   const latestOwn=state.rounds.flatMap(r=>r.games).filter(g=>g.home.team.id===id||g.away.team.id===id).at(-1);
+   const ownRound=state.rounds.findLast(r=>r.games.some(g=>g.home.team.id===id||g.away.team.id===id));
+   const latestOwn=ownRound?.games.find(g=>g.home.team.id===id||g.away.team.id===id);
    const outcome=d.querySelector('#postseason-status');
    const expectedOutcome=!state.qualified?'neutral':latestOwn?(latestOwn.winner.team.id===id?'win':'loss'):'neutral';
    assert.equal(outcome.dataset.outcome,expectedOutcome);
    if(expectedOutcome==='win') assert.match(outcome.textContent,/Congratulations!/);
    if(expectedOutcome==='loss') assert.match(outcome.textContent,/Sorry!.*eliminated/);
    if(expectedOutcome==='neutral') assert.doesNotMatch(outcome.textContent,/Congratulations!|Sorry!/);
-   assert.equal(d.querySelector('#your-playoff-game').hidden,!own);
+   const holder=d.querySelector('#your-playoff-game');
+   assert.equal(holder.hidden,!latestOwn,'Keep the last team game visible as later rounds finish');
    assert.equal(d.querySelectorAll('#playoff-bracket .playoff-game-card').length,state.rounds.reduce((sum,r)=>sum+r.games.length,0)+(state.upcoming?.games.length??0));
-   if(own) {
-    assert.match(d.querySelector('#your-playoff-game').textContent,/Your .* game/);
-    const holder=d.querySelector('#your-playoff-game');
-    const stats=holder.querySelectorAll('.player-stats');
-    checkEfficiency(stats[0],own.result[own.home.team.id===id?'home':'away']);
-    checkKicking(stats[0],own.result[own.home.team.id===id?'home':'away']);
+   if(latestOwn) {
+    assert.equal(holder.querySelector('h3').textContent,`Your ${ownRound.name} game · ${expectedOutcome==='win'?'Win':'Loss'}`);
+    const stats=holder.querySelector('.player-stats');
+    const teamResult=latestOwn.result[latestOwn.home.team.id===id?'home':'away'];
+    checkEfficiency(stats,teamResult);
+    checkKicking(stats,teamResult);
    }
    if(state.eliminated) assert.match(d.querySelector('#postseason-status').textContent,/eliminated/);
    assert.equal(d.querySelector('#season-record').textContent,record);
