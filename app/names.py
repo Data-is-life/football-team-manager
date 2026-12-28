@@ -1,7 +1,8 @@
-"""Load the bundled name pools once, without a runtime network dependency."""
+"""Load the bundled name pools once, without a runtime network
+dependency.
+"""
 
 from pathlib import Path
-
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 

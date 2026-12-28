@@ -1,7 +1,7 @@
-"""Stable, position-specific measurements for fictional player profiles."""
+"""Stable, position-specific measurements for fictional player profiles.
+"""
 
 from hashlib import sha256
-
 
 # Inclusive height (inches) and weight (pounds) ranges.
 MEASUREMENT_RANGES = {

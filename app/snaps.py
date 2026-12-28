@@ -1,4 +1,7 @@
-"""Down-and-distance simulation. Attribution uses a separate random stream."""
+"""Down-and-distance simulation. Attribution uses a separate random
+stream.
+"""
+
 from collections import Counter
 from dataclasses import dataclass, field, replace
 
@@ -15,18 +18,23 @@ SITUATIONAL_RULES = 56
 SHORT_YARDAGE_RULES = 57
 CLOCK_MANAGEMENT_RULES = 58
 TWO_MINUTE_RULES = 60
-MATCHUP_SENSITIVITY = .60
+MATCHUP_SENSITIVITY = 0.60
 
 
 def calibrated_matchup(offense, defense, home_edge=0):
-    """Scale roster advantages without changing home field or special teams."""
+    """Scale roster advantages without changing home field or special
+    teams.
+    """
     edge = matchup(offense, defense, home_edge)
-    return replace(edge,
-                   run=(edge.run - home_edge) * MATCHUP_SENSITIVITY + home_edge,
-                   passing=(edge.passing - home_edge) * MATCHUP_SENSITIVITY + home_edge,
-                   protection=(edge.protection - home_edge) * MATCHUP_SENSITIVITY + home_edge,
-                   run_breakaway=edge.run_breakaway * MATCHUP_SENSITIVITY,
-                   pass_breakaway=edge.pass_breakaway * MATCHUP_SENSITIVITY)
+    return replace(
+        edge,
+        run=(edge.run - home_edge) * MATCHUP_SENSITIVITY + home_edge,
+        passing=(edge.passing - home_edge) * MATCHUP_SENSITIVITY + home_edge,
+        protection=(edge.protection - home_edge) * MATCHUP_SENSITIVITY
+        + home_edge,
+        run_breakaway=edge.run_breakaway * MATCHUP_SENSITIVITY,
+        pass_breakaway=edge.pass_breakaway * MATCHUP_SENSITIVITY,
+    )
 
 
 @dataclass
@@ -50,13 +58,17 @@ class Possession:
 
 
 def red_zone_compression(spot):
-    """Available field space shrinks continuously from the opponent's 20."""
+    """Available field space shrinks continuously from the opponent's
+    20.
+    """
     return clamp((spot - 80) / 20, 0, 1)
 
 
-def play_call(state, edge, half, clock, margin, rng, *, calibrated=False, red_zone=False):
+def play_call(
+    state, edge, half, clock, margin, rng, *, calibrated=False, red_zone=False
+):
     distance = 117 - state.spot
-    kick_range = clamp(59 + .24 * (edge.kick_power - 72), 49, 66)
+    kick_range = clamp(59 + 0.24 * (edge.kick_power - 72), 49, 66)
     in_range = distance <= kick_range
     late = half == 1 and clock <= 420
     need_touchdown = late and margin < -3 and clock < 200
@@ -66,49 +78,94 @@ def play_call(state, edge, half, clock, margin, rng, *, calibrated=False, red_zo
         chase = late and margin < 0 and (clock <= 140 or need_touchdown)
         if last_chance and half == 1 and margin > 0:
             return "run"
-        if in_range and (last_chance and not need_touchdown or not (short or chase)):
+        if in_range and (
+            last_chance and not need_touchdown or not (short or chase)
+        ):
             return "kick"
         if state.down == 4 and not (short or chase):
             return "kick" if in_range else "punt"
-    share = ((.495 if calibrated else .54) + .005 * (edge.passing + .35 * edge.protection - edge.run)
-             + .048 * (state.to_go - 7) + .07 * (state.down == 3)
-             + .14 * (late and margin < 0) - .17 * (late and margin > 0))
+    share = (
+        (0.495 if calibrated else 0.54)
+        + 0.005 * (edge.passing + 0.35 * edge.protection - edge.run)
+        + 0.048 * (state.to_go - 7)
+        + 0.07 * (state.down == 3)
+        + 0.14 * (late and margin < 0)
+        - 0.17 * (late and margin > 0)
+    )
     if red_zone:
-        # Goal-line defenses crowd the run; the default coach mixes in short passes.
-        share += .20 * clamp((state.spot - 90) / 10, 0, 1)
+        # Goal-line defenses crowd the run; the default coach mixes in
+        # short passes.
+        share += 0.20 * clamp((state.spot - 90) / 10, 0, 1)
     if state.to_go == 1:
-        share -= .17
-    return "pass" if rng.random() < clamp(share, .15, .91) else "run"
+        share -= 0.17
+    return "pass" if rng.random() < clamp(share, 0.15, 0.91) else "run"
 
 
 def rush(rng, edge, *, compression=0, explosive=False):
-    yards = rng.gauss(3.7 + .075 * edge.run - 2.4 * compression * compression
-                      + (.15 if explosive else 0), 4.3 if explosive else 3.9)
-    if yards > 1 and rng.random() < clamp((.055 if explosive else .045)
-                                          * (1 + edge.run / 55), .005, .14 if explosive else .10):
-        # Once the front is beaten, pursuit determines the length of the gain.
-        if explosive and rng.random() < .20:
-            yards += clamp(rng.gauss(44 + .5 * edge.run_breakaway, 22), 5, 95)
+    yards = rng.gauss(
+        3.7
+        + 0.075 * edge.run
+        - 2.4 * compression * compression
+        + (0.15 if explosive else 0),
+        4.3 if explosive else 3.9,
+    )
+    if yards > 1 and rng.random() < clamp(
+        (0.055 if explosive else 0.045) * (1 + edge.run / 55),
+        0.005,
+        0.14 if explosive else 0.10,
+    ):
+        # Once the front is beaten, pursuit determines the length of the
+        # gain.
+        if explosive and rng.random() < 0.20:
+            yards += clamp(rng.gauss(44 + 0.5 * edge.run_breakaway, 22), 5, 95)
         else:
-            yards += clamp(rng.gauss((16 if explosive else 18) + .5 * edge.run_breakaway, 8), 5, 55)
+            yards += clamp(
+                rng.gauss(
+                    (16 if explosive else 18) + 0.5 * edge.run_breakaway, 8
+                ),
+                5,
+                55,
+            )
     return max(-5, round(yards))
 
 
-def completion(rng, edge, to_go, *, calibrated=False, compression=0, explosive=False):
+def completion(
+    rng, edge, to_go, *, calibrated=False, compression=0, explosive=False
+):
     depth = min(15, max(3, to_go))
-    # Intermediate red-zone gains shrink; the goal line itself caps short gains.
-    yards = rng.gauss(6.25 + .34 * depth + .065 * edge.passing
-                      - 1.5 * compression * (1 - compression) * 4
-                      + (-1.5 if explosive else 0), 5.2)
-    breakout = (clamp(.19 + .0009 * edge.pass_breakaway, .02, .24) if explosive
-                else clamp(.10 + .0009 * edge.pass_breakaway, .02, .20) if calibrated
-                else clamp(.045 + .0009 * edge.pass_breakaway, .01, .12))
+    # Intermediate red-zone gains shrink; the goal line itself caps
+    # short gains.
+    yards = rng.gauss(
+        6.25
+        + 0.34 * depth
+        + 0.065 * edge.passing
+        - 1.5 * compression * (1 - compression) * 4
+        + (-1.5 if explosive else 0),
+        5.2,
+    )
+    breakout = (
+        clamp(0.19 + 0.0009 * edge.pass_breakaway, 0.02, 0.24)
+        if explosive
+        else (
+            clamp(0.10 + 0.0009 * edge.pass_breakaway, 0.02, 0.20)
+            if calibrated
+            else clamp(0.045 + 0.0009 * edge.pass_breakaway, 0.01, 0.12)
+        )
+    )
     if rng.random() < breakout:
-        if explosive and rng.random() < .13:
-            yards += clamp(rng.gauss(44 + .45 * edge.pass_breakaway, 22), 5, 95)
+        if explosive and rng.random() < 0.13:
+            yards += clamp(
+                rng.gauss(44 + 0.45 * edge.pass_breakaway, 22), 5, 95
+            )
         else:
-            yards += clamp(rng.gauss((17 if explosive else 22) + .45 * edge.pass_breakaway,
-                                     6.5 if explosive else 9), 5, 55)
+            yards += clamp(
+                rng.gauss(
+                    (17 if explosive else 22) + 0.45 * edge.pass_breakaway,
+                    6.5 if explosive else 9,
+                ),
+                5,
+                55,
+            )
     return max(-3, round(yards))
 
 
@@ -130,8 +187,8 @@ class Participants:
         players = list(roster.values())
         roles = position_roles(players, "RB")
         self.backs = (list(roles), list(roles.values()))
-        self.targets = (list(roles), [.18 * role for role in roles.values()])
-        for position, share in (("WR", .60), ("TE", .22)):
+        self.targets = (list(roles), [0.18 * role for role in roles.values()])
+        for position, share in (("WR", 0.60), ("TE", 0.22)):
             group, weights = receiving_weights(players, position, share)
             self.targets[0].extend(p.id for p in group)
             self.targets[1].extend(weights)
@@ -140,11 +197,16 @@ class Participants:
 
     @staticmethod
     def defenders(players, weights):
-        roles = {identity: role for position in weights
-                 for identity, role in position_roles(players, position).items()}
+        roles = {
+            identity: role
+            for position in weights
+            for identity, role in position_roles(players, position).items()
+        }
         candidates = [p for p in players if p.id in roles]
-        return ([p.id for p in candidates],
-                [roles[p.id] * p.rating * weights[p.position] for p in candidates])
+        return (
+            [p.id for p in candidates],
+            [roles[p.id] * p.rating * weights[p.position] for p in candidates],
+        )
 
 
 def credit(stats_rng, participants, credits, offense, event, yards, touchdown):
@@ -163,10 +225,14 @@ def credit(stats_rng, participants, credits, offense, event, yards, touchdown):
         if event == "complete":
             row.update(receptions=1, yards=yards, touchdowns=int(touchdown))
         elif event == "interception":
-            other.interceptions[stats_rng.choices(*defense.interception)[0]] += 1
+            other.interceptions[
+                stats_rng.choices(*defense.interception)[0]
+            ] += 1
 
 
-def simulate(rng, home, away, *, neutral_site=False, stats_rng=None, rules=SNAP_RULES):
+def simulate(
+    rng, home, away, *, neutral_site=False, stats_rng=None, rules=SNAP_RULES
+):
     calibrated = rules >= CALIBRATION_RULES
     red_zone = rules >= RED_ZONE_RULES
     explosive = rules >= EXPLOSIVE_RULES
@@ -174,10 +240,21 @@ def simulate(rng, home, away, *, neutral_site=False, stats_rng=None, rules=SNAP_
     short_yardage = rules >= SHORT_YARDAGE_RULES
     clock_management = rules >= CLOCK_MANAGEMENT_RULES
     compare = calibrated_matchup if calibrated else matchup
-    edges = (compare(home, away, 0 if neutral_site else 1.6), compare(away, home))
-    normal_seconds, hurry_seconds, protect_seconds, stopped_seconds, punt_seconds, kick_seconds = (
-        (37, 19, 40, 10, 15, 12) if calibrated else (32, 17, 37, 7, 8, 5))
-    base_completion = .650 if calibrated else .610
+    edges = (
+        compare(home, away, 0 if neutral_site else 1.6),
+        compare(away, home),
+    )
+    (
+        normal_seconds,
+        hurry_seconds,
+        protect_seconds,
+        stopped_seconds,
+        punt_seconds,
+        kick_seconds,
+    ) = (
+        (37, 19, 40, 10, 15, 12) if calibrated else (32, 17, 37, 7, 8, 5)
+    )
+    base_completion = 0.650 if calibrated else 0.610
     totals = (TeamStats(), TeamStats())
     credits = (Credits(), Credits()) if stats_rng is not None else (None, None)
     if stats_rng is not None:
@@ -196,8 +273,12 @@ def simulate(rng, home, away, *, neutral_site=False, stats_rng=None, rules=SNAP_
             if rules >= TWO_MINUTE_RULES and clock <= 120:
                 downs_left = 4 - state.down
                 untimed_gaps = max(0, downs_left - timeouts[offense ^ 1])
-                if (half == 1 and margin > 0 and state.spot > 1
-                        and clock <= 2 * (downs_left + 1) + 39 * untimed_gaps):
+                if (
+                    half == 1
+                    and margin > 0
+                    and state.spot > 1
+                    and clock <= 2 * (downs_left + 1) + 39 * untimed_gaps
+                ):
                     elapsed = min(clock, 2)
                     if downs_left and clock > 2:
                         if timeouts[offense ^ 1]:
@@ -209,9 +290,13 @@ def simulate(rng, home, away, *, neutral_site=False, stats_rng=None, rules=SNAP_
                     state.advance(-1 if state.spot > 2 else 0)
                     can_spike = False
                     continue
-                if (can_spike and state.down < 4 and 9 <= clock <= 12
-                        and (half == 0 or -3 <= margin <= 0)
-                        and 117 - state.spot <= 57 + .24 * (edge.kick_power - 72)):
+                if (
+                    can_spike
+                    and state.down < 4
+                    and 9 <= clock <= 12
+                    and (half == 0 or -3 <= margin <= 0)
+                    and 117 - state.spot <= 57 + 0.24 * (edge.kick_power - 72)
+                ):
                     team.seconds += 4
                     clock -= 4
                     state.advance(0)
@@ -222,18 +307,30 @@ def simulate(rng, home, away, *, neutral_site=False, stats_rng=None, rules=SNAP_
             open_field = explosive and state.spot < 80
             tempo, pass_adjustment = (
                 clock_strategy(clock, margin)
-                if clock_management and half == 1 else (None, None)
+                if clock_management and half == 1
+                else (None, None)
             )
             if situational:
                 call = situational_play_call(
-                    state, edge, half, clock, margin, rng,
+                    state,
+                    edge,
+                    half,
+                    clock,
+                    margin,
+                    rng,
                     short_yardage=short_yardage,
                     pass_adjustment=pass_adjustment,
                 )
             else:
                 call = play_call(
-                    state, edge, half, clock, margin, rng,
-                    calibrated=calibrated, red_zone=red_zone,
+                    state,
+                    edge,
+                    half,
+                    clock,
+                    margin,
+                    rng,
+                    calibrated=calibrated,
+                    red_zone=red_zone,
                 )
             if call == "punt":
                 team.seconds += min(punt_seconds, clock)
@@ -243,8 +340,13 @@ def simulate(rng, home, away, *, neutral_site=False, stats_rng=None, rules=SNAP_
                 continue
             if call == "kick":
                 distance = 117 - state.spot
-                made = rng.random() < clamp(.96 - .013 * max(0, distance - 32)
-                                            + .006 * (edge.kick_accuracy - 72), .22, .995)
+                made = rng.random() < clamp(
+                    0.96
+                    - 0.013 * max(0, distance - 32)
+                    + 0.006 * (edge.kick_accuracy - 72),
+                    0.22,
+                    0.995,
+                )
                 team.kicks.append((distance, made))
                 team.score += 3 * made
                 team.seconds += min(kick_seconds, clock)
@@ -255,24 +357,42 @@ def simulate(rng, home, away, *, neutral_site=False, stats_rng=None, rules=SNAP_
             turnover, yards = False, 0
             if call == "run":
                 team.carries += 1
-                event, yards = "run", rush(rng, edge, compression=compression, explosive=open_field)
-                turnover = rng.random() < clamp(.008 - .00018 * (edge.ball_security - 72), .002, .025)
-            elif rng.random() < clamp(.061 - .0017 * edge.protection, .023, .16):
+                event, yards = "run", rush(
+                    rng, edge, compression=compression, explosive=open_field
+                )
+                turnover = rng.random() < clamp(
+                    0.008 - 0.00018 * (edge.ball_security - 72), 0.002, 0.025
+                )
+            elif rng.random() < clamp(
+                0.061 - 0.0017 * edge.protection, 0.023, 0.16
+            ):
                 team.sacks += 1
                 event, yards = "sack", -rng.randint(3, 9)
             else:
                 team.attempts += 1
                 roll = rng.random()
-                pick = clamp(.022 - .00055 * edge.passing, .008, .055)
-                complete = clamp(base_completion - .18 * compression + .0048 * edge.passing + .0012 * edge.protection
-                                 - .007 * max(0, state.to_go - 8), .37, .84)
+                pick = clamp(0.022 - 0.00055 * edge.passing, 0.008, 0.055)
+                complete = clamp(
+                    base_completion
+                    - 0.18 * compression
+                    + 0.0048 * edge.passing
+                    + 0.0012 * edge.protection
+                    - 0.007 * max(0, state.to_go - 8),
+                    0.37,
+                    0.84,
+                )
                 if roll < pick:
                     event, turnover = "interception", True
                     team.interceptions += 1
                 elif roll < pick + complete:
-                    event, yards = "complete", completion(rng, edge, state.to_go,
-                                                          calibrated=calibrated, compression=compression,
-                                                          explosive=open_field)
+                    event, yards = "complete", completion(
+                        rng,
+                        edge,
+                        state.to_go,
+                        calibrated=calibrated,
+                        compression=compression,
+                        explosive=open_field,
+                    )
                     team.completions += 1
                 else:
                     event = "incomplete"
@@ -287,17 +407,40 @@ def simulate(rng, home, away, *, neutral_site=False, stats_rng=None, rules=SNAP_
                 team.passing_yards += yards
                 team.passing_tds += int(touchdown)
             if stats_rng is not None:
-                credit(stats_rng, participants, credits, offense, event, yards, touchdown)
+                credit(
+                    stats_rng,
+                    participants,
+                    credits,
+                    offense,
+                    event,
+                    yards,
+                    touchdown,
+                )
 
-            hurry = (half == 0 and clock < 125) or (half == 1 and clock < 380 and margin < 0)
+            hurry = (half == 0 and clock < 125) or (
+                half == 1 and clock < 380 and margin < 0
+            )
             protect = half == 1 and clock < 380 and margin > 0
-            elapsed = stopped_seconds if event in ("incomplete", "interception") or touchdown or turnover else (
-                tempo if tempo is not None else
-                hurry_seconds if hurry else protect_seconds if protect else normal_seconds)
+            elapsed = (
+                stopped_seconds
+                if event in ("incomplete", "interception")
+                or touchdown
+                or turnover
+                else (
+                    tempo
+                    if tempo is not None
+                    else (
+                        hurry_seconds
+                        if hurry
+                        else protect_seconds if protect else normal_seconds
+                    )
+                )
+            )
             if rules >= TWO_MINUTE_RULES:
                 live_clock = (
                     event not in ("incomplete", "interception")
-                    and not touchdown and not turnover
+                    and not touchdown
+                    and not turnover
                     and state.spot + yards > 0
                     and (state.down < 4 or yards >= state.to_go)
                 )
@@ -305,11 +448,19 @@ def simulate(rng, home, away, *, neutral_site=False, stats_rng=None, rules=SNAP_
                     if half == 1 and margin > 0 and timeouts[offense ^ 1]:
                         timeouts[offense ^ 1] -= 1
                         elapsed = 5
-                    elif (half == 0 or margin <= 0) and timeouts[offense] and clock <= 45:
+                    elif (
+                        (half == 0 or margin <= 0)
+                        and timeouts[offense]
+                        and clock <= 45
+                    ):
                         timeouts[offense] -= 1
                         elapsed = 5
                     else:
-                        elapsed = min(elapsed, 5) if clock <= 17 and margin <= 0 else elapsed
+                        elapsed = (
+                            min(elapsed, 5)
+                            if clock <= 17 and margin <= 0
+                            else elapsed
+                        )
                         can_spike = True
                 elif live_clock and clock > 120 and clock - elapsed <= 120:
                     elapsed = clock - 120
