@@ -32,15 +32,25 @@ class TeamStanding:
 
     @property
     def record(self) -> str:
-        return f"{self.wins}-{self.losses}" + (f"-{self.ties}" if self.ties else "")
+        return f"{self.wins}-{self.losses}" + (
+            f"-{self.ties}" if self.ties else ""
+        )
 
     @property
     def home_record(self) -> str:
-        return f"{self.home_outcomes.count('W')}-{self.home_outcomes.count('L')}-{self.home_outcomes.count('T')}"
+        return (
+            f"{self.home_outcomes.count('W')}-"
+            f"{self.home_outcomes.count('L')}-"
+            f"{self.home_outcomes.count('T')}"
+        )
 
     @property
     def away_record(self) -> str:
-        return f"{self.away_outcomes.count('W')}-{self.away_outcomes.count('L')}-{self.away_outcomes.count('T')}"
+        return (
+            f"{self.away_outcomes.count('W')}-"
+            f"{self.away_outcomes.count('L')}-"
+            f"{self.away_outcomes.count('T')}"
+        )
 
     @property
     def streak(self) -> str:
@@ -60,7 +70,8 @@ def _apply_result(
     opponent_id: str,
     points_for: int,
     points_against: int,
-    *, is_home: bool | None = None,
+    *,
+    is_home: bool | None = None,
 ) -> None:
     if points_for > points_against:
         outcome = "W"
@@ -75,7 +86,9 @@ def _apply_result(
     standing.points_against += points_against
     standing.opponents.append((opponent_id, outcome))
     if is_home is not None:
-        (standing.home_outcomes if is_home else standing.away_outcomes).append(outcome)
+        (standing.home_outcomes if is_home else standing.away_outcomes).append(
+            outcome
+        )
 
     if TEAM_BY_ID[standing.team_id].group == TEAM_BY_ID[opponent_id].group:
         if outcome == "W":
@@ -87,7 +100,11 @@ def _apply_result(
 
 
 def _record_score(standing: TeamStanding, opponents: set[str]) -> float:
-    games = [outcome for opponent, outcome in standing.opponents if opponent in opponents]
+    games = [
+        outcome
+        for opponent, outcome in standing.opponents
+        if opponent in opponents
+    ]
     if not games:
         return -1.0
     return (games.count("W") + games.count("T") * 0.5) / len(games)
@@ -101,17 +118,22 @@ def _rank_teams(
 ) -> list[str]:
     by_record: dict[int, list[str]] = {}
     for team_id in team_ids:
-        by_record.setdefault(standings[team_id].standings_points, []).append(team_id)
+        by_record.setdefault(standings[team_id].standings_points, []).append(
+            team_id
+        )
 
     ranked: list[str] = []
     for record_points in sorted(by_record, reverse=True):
         cohort = by_record[record_points]
         cohort_set = set(cohort)
         opponent_sets = [
-            {opponent for opponent, _ in standings[team_id].opponents} - cohort_set
+            {opponent for opponent, _ in standings[team_id].opponents}
+            - cohort_set
             for team_id in cohort
         ]
-        common_opponents = set.intersection(*opponent_sets) if opponent_sets else set()
+        common_opponents = (
+            set.intersection(*opponent_sets) if opponent_sets else set()
+        )
         random_context = ":".join(sorted(cohort))
 
         cohort.sort(
@@ -120,7 +142,9 @@ def _rank_teams(
                 _record_score(standings[team_id], common_opponents),
                 standings[team_id].point_differential,
                 standings[team_id].points_for,
-                _run_number(f"tiebreak:{season}:{random_context}:{team_id}", run_seed),
+                _run_number(
+                    f"tiebreak:{season}:{random_context}:{team_id}", run_seed
+                ),
             ),
             reverse=True,
         )
@@ -128,7 +152,12 @@ def _rank_teams(
     return ranked
 
 
-def _standing_payload(standing: TeamStanding, rank: int, run_seed: int = 0, roster_context: tuple = ()) -> dict[str, object]:
+def _standing_payload(
+    standing: TeamStanding,
+    rank: int,
+    run_seed: int = 0,
+    roster_context: tuple = (),
+) -> dict[str, object]:
     team = TEAM_BY_ID[standing.team_id]
     return {
         "rank": rank,
@@ -144,27 +173,45 @@ def _standing_payload(standing: TeamStanding, rank: int, run_seed: int = 0, rost
         "away_record": standing.away_record,
         "streak": standing.streak,
         "point_differential": standing.point_differential,
-        "group_record": f"{standing.group_wins}-{standing.group_losses}"
-        + (f"-{standing.group_ties}" if standing.group_ties else ""),
+        "group_record": (
+            f"{standing.group_wins}-{standing.group_losses}"
+            + (f"-{standing.group_ties}" if standing.group_ties else "")
+        ),
     }
 
 
 @lru_cache(maxsize=128)
-def standings_through_week(season: int, week: int, run_seed: int = 0,
-                           prior_standings: tuple[tuple[str, int], ...] = (), roster_context: tuple = ()) -> dict[str, object]:
+def standings_through_week(
+    season: int,
+    week: int,
+    run_seed: int = 0,
+    prior_standings: tuple[tuple[str, int], ...] = (),
+    roster_context: tuple = (),
+) -> dict[str, object]:
     if week < 1 or week > 17:
         raise ValueError("Week must be between 1 and 17")
     from .starter_choices import context_for_week
+
     rating_context = context_for_week(roster_context, week)
     standings = {team.id: TeamStanding(team_id=team.id) for team in TEAMS}
 
     for completed_week in range(1, week + 1):
-        for home_id, away_id, home_score, away_score in league_week_scores(season, completed_week, run_seed, prior_standings, roster_context):
+        for home_id, away_id, home_score, away_score in league_week_scores(
+            season, completed_week, run_seed, prior_standings, roster_context
+        ):
             _apply_result(
-                standings[home_id], away_id, home_score, away_score, is_home=True,
+                standings[home_id],
+                away_id,
+                home_score,
+                away_score,
+                is_home=True,
             )
             _apply_result(
-                standings[away_id], home_id, away_score, home_score, is_home=False,
+                standings[away_id],
+                home_id,
+                away_score,
+                home_score,
+                is_home=False,
             )
 
     group_tables: list[dict[str, object]] = []
@@ -175,16 +222,27 @@ def standings_through_week(season: int, week: int, run_seed: int = 0,
         group_winners.append(ranked[0])
         group_tables.append({
             "group": group,
-            "teams": [_standing_payload(standings[team_id], rank, run_seed, rating_context) for rank, team_id in enumerate(ranked, 1)],
+            "teams": [
+                _standing_payload(
+                    standings[team_id], rank, run_seed, rating_context
+                )
+                for rank, team_id in enumerate(ranked, 1)
+            ],
         })
 
-    seeded_group_winners = _rank_teams(group_winners, standings, season, run_seed)
-    wildcard_pool = [team.id for team in TEAMS if team.id not in set(group_winners)]
+    seeded_group_winners = _rank_teams(
+        group_winners, standings, season, run_seed
+    )
+    wildcard_pool = [
+        team.id for team in TEAMS if team.id not in set(group_winners)
+    ]
     wildcards = _rank_teams(wildcard_pool, standings, season, run_seed)[:8]
     playoff_ids = [*seeded_group_winners, *wildcards]
     playoff_race = []
     for seed, team_id in enumerate(playoff_ids, start=1):
-        row = _standing_payload(standings[team_id], seed, run_seed, rating_context)
+        row = _standing_payload(
+            standings[team_id], seed, run_seed, rating_context
+        )
         row.update({
             "seed": seed,
             "qualification": "Group winner" if seed <= 6 else "Wildcard",
@@ -195,7 +253,9 @@ def standings_through_week(season: int, week: int, run_seed: int = 0,
     return {
         "week": week,
         "groups": group_tables,
-        "league_order": _rank_teams(list(standings), standings, season, run_seed),
+        "league_order": _rank_teams(
+            list(standings), standings, season, run_seed
+        ),
         "playoff_race": playoff_race,
         "tiebreakers": [
             "Head-to-head",

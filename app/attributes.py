@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 from hashlib import sha256
 
-
 COMMON_ATTRIBUTES = ("iq", "speed", "durability")
 POSITION_ATTRIBUTES = {
     "QB": ("accuracy", "arm_strength", "clutch"),
@@ -62,9 +61,7 @@ ATTRIBUTE_INFO = {
         "Ball Security",
         "Protecting the ball through contact and avoiding fumbles.",
     ),
-    "pass_blocking": (
-        "Pass Blocking",
-    "Protecting the passer from pressure."),
+    "pass_blocking": ("Pass Blocking", "Protecting the passer from pressure."),
     "run_blocking": (
         "Run Blocking",
         "Opening running lanes for the ball carrier.",

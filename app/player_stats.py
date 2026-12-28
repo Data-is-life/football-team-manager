@@ -75,14 +75,10 @@ def aggregate_player_stats(players, boxes) -> dict:
                         previous or 0, row["longest_field_goal"]
                     )
 
-    add_efficiency_stats(
-        {
-            category: [
-                row[category] for row in totals.values() if category in row
-            ]
-            for category in ("passing", "rushing", "receiving")
-        }
-    )
+    add_efficiency_stats({
+        category: [row[category] for row in totals.values() if category in row]
+        for category in ("passing", "rushing", "receiving")
+    })
     for entry in totals.values():
         if "kicking" in entry:
             row = entry["kicking"]

@@ -1,4 +1,7 @@
-"""Immutable, week-effective starter choices. Completed games keep their lineups."""
+"""Immutable, week-effective starter choices. Completed games keep their
+lineups.
+"""
+
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
@@ -18,29 +21,50 @@ def selected_roster(players, starters, *, fill=False):
         raise ValueError('Starters must belong to the managed roster')
     if not starters:
         return ranked_players(players)
-    if not fill and (len(starters) != STARTER_COUNT or any(
-            sum(p.id in selected and p.position == position for p in players) != minimum
-            for position, (_, minimum) in ROSTER_RULES.items())):
-        raise ValueError('Choose exactly the required starters for every position')
+    if not fill and (
+        len(starters) != STARTER_COUNT
+        or any(
+            sum(p.id in selected and p.position == position for p in players)
+            != minimum
+            for position, (_, minimum) in ROSTER_RULES.items()
+        )
+    ):
+        raise ValueError(
+            'Choose exactly the required starters for every position'
+        )
     result = []
     for position, (_, minimum) in ROSTER_RULES.items():
-        group = sorted((p for p in players if p.position == position), key=lambda p: (-p.rating, p.depth, p.id))
+        group = sorted(
+            (p for p in players if p.position == position),
+            key=lambda p: (-p.rating, p.depth, p.id),
+        )
         preferred = [p for p in group if p.id in selected][:minimum]
         if fill:
-            preferred += [p for p in group if p not in preferred][:minimum-len(preferred)]
+            preferred += [p for p in group if p not in preferred][
+                : minimum - len(preferred)
+            ]
         ids = {p.id for p in preferred}
         ordered = preferred + [p for p in group if p.id not in ids]
-        result.extend(replace(p, depth=i+1) for i, p in enumerate(ordered))
+        result.extend(replace(p, depth=i + 1) for i, p in enumerate(ordered))
     return tuple(result)
 
 
 def _selected_context(base, owner, seed, starters):
     from .lineups import replace_lineup_rosters
-    rosters = dict(base) if base else {team.id: tuple(roster_for(team.id, seed).values()) for team in TEAMS}
+
+    rosters = (
+        dict(base)
+        if base
+        else {
+            team.id: tuple(roster_for(team.id, seed).values())
+            for team in TEAMS
+        }
+    )
     rosters[owner] = selected_roster(rosters[owner], starters)
     result = replace_lineup_rosters(base, tuple(rosters.items()))
     if getattr(result, 'lineup_rules', 1) >= 5:
         from .development import capture_rotation
+
         result = capture_rotation(result)
     return result
 
@@ -74,7 +98,10 @@ def _with_starters(base, owner, seed, changes):
     latest = base
     for week, starters in changes:
         if not 1 <= week <= 21 or week <= previous:
-            raise ValueError('Lineup changes must have increasing effective weeks from 1 to 21')
+            raise ValueError(
+                'Lineup changes must have increasing effective weeks from 1'
+                ' to 21'
+            )
         latest = _selected_context(base, owner, seed, starters)
         previous = week
     return StarterPlan(base, owner, seed, changes, latest)
@@ -82,6 +109,7 @@ def _with_starters(base, owner, seed, changes):
 
 def context_for_week(context, week):
     from .season_drops import SeasonDropPlan, drop_context_for_week
+
     if isinstance(context, SeasonDropPlan):
         return drop_context_for_week(context, week)
     if not isinstance(context, StarterPlan):
@@ -91,8 +119,18 @@ def context_for_week(context, week):
 
 @lru_cache(maxsize=128)
 def _planned_context_for_week(context, week):
-    changes = [starters for effective, starters in context.changes if effective <= week]
-    return _selected_context(context.base, context.owner, context.seed, changes[-1]) if changes else context.base
+    changes = [
+        starters
+        for effective, starters in context.changes
+        if effective <= week
+    ]
+    return (
+        _selected_context(
+            context.base, context.owner, context.seed, changes[-1]
+        )
+        if changes
+        else context.base
+    )
 
 
 def current_starters(context):

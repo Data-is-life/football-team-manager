@@ -1,4 +1,7 @@
-"""Portable season-start state. The browser stores the token; the server owns it."""
+"""Portable season-start state. The browser stores the token; the server
+owns it.
+"""
+
 from base64 import urlsafe_b64encode
 from collections import OrderedDict
 from dataclasses import asdict
@@ -16,13 +19,17 @@ from .development import DevelopmentState, SimpleDevelopmentContext
 from .player_contracts import DeadCapCharge, PlayerContract
 from .simulation import Player
 
-# Bump when saved state or the deterministic reconstruction rules change.
+# Bump when saved state or the deterministic reconstruction rules
+# change.
 CHECKPOINT_VERSION = 1
 MAX_TOKEN_LENGTH = 512 * 1024
 MAX_STATE_BYTES = 4 * 1024 * 1024
 _secret = os.environ.get("CAREER_CHECKPOINT_SECRET")
-_cipher = Fernet(urlsafe_b64encode(sha256(_secret.encode()).digest())
-                 if _secret else Fernet.generate_key())
+_cipher = Fernet(
+    urlsafe_b64encode(sha256(_secret.encode()).digest())
+    if _secret
+    else Fernet.generate_key()
+)
 _restored = OrderedDict()
 _lock = Lock()
 
@@ -37,9 +44,11 @@ def encode_checkpoint(career_key, context):
         return None
     data = asdict(context)
     data["salary_anchors"] = [
-        (position, str(rating)) for position, rating in context.salary_anchors]
-    state = json.dumps([CHECKPOINT_VERSION, _binding(career_key), data],
-                       separators=(",", ":")).encode()
+        (position, str(rating)) for position, rating in context.salary_anchors
+    ]
+    state = json.dumps(
+        [CHECKPOINT_VERSION, _binding(career_key), data], separators=(",", ":")
+    ).encode()
     if len(state) > MAX_STATE_BYTES:
         return None
     token = _cipher.encrypt(zlib.compress(state)).decode("ascii")
@@ -49,13 +58,16 @@ def encode_checkpoint(career_key, context):
 def _player(data):
     contract = PlayerContract(**data["contract"]) if data["contract"] else None
     rookie_offer = (
-        PlayerContract(**data["rookie_offer"]) if data["rookie_offer"] else None
+        PlayerContract(**data["rookie_offer"])
+        if data["rookie_offer"]
+        else None
     )
     original_terms = rookie_offer or contract
     return Player(**{
         **data,
-        "draft_pick": data.get("draft_pick") or (
-            original_terms.overall_pick if original_terms else None
+        "draft_pick": (
+            data.get("draft_pick")
+            or (original_terms.overall_pick if original_terms else None)
         ),
         "attributes": PlayerAttributes(**data["attributes"]),
         "contract": contract,
@@ -77,14 +89,34 @@ def _decode_checkpoint(career_key, token):
             return None
         return SimpleDevelopmentContext(**{
             **data,
-            "rosters": tuple((owner, tuple(map(_player, players))) for owner, players in data["rosters"]),
-            "development": tuple((identity, DevelopmentState(**state)) for identity, state in data["development"]),
-            "dead_cap": tuple(DeadCapCharge(**charge) for charge in data["dead_cap"]),
+            "rosters": tuple(
+                (owner, tuple(map(_player, players)))
+                for owner, players in data["rosters"]
+            ),
+            "development": tuple(
+                (identity, DevelopmentState(**state))
+                for identity, state in data["development"]
+            ),
+            "dead_cap": tuple(
+                DeadCapCharge(**charge) for charge in data["dead_cap"]
+            ),
             "free_agents": tuple(map(_player, data["free_agents"])),
-            "salary_anchors": tuple((position, Decimal(rating)) for position, rating in data["salary_anchors"]),
-            "free_agent_entries": tuple(map(tuple, data["free_agent_entries"])),
+            "salary_anchors": tuple(
+                (position, Decimal(rating))
+                for position, rating in data["salary_anchors"]
+            ),
+            "free_agent_entries": tuple(
+                map(tuple, data["free_agent_entries"])
+            ),
         })
-    except (InvalidToken, UnicodeError, ValueError, TypeError, KeyError, zlib.error):
+    except (
+        InvalidToken,
+        UnicodeError,
+        ValueError,
+        TypeError,
+        KeyError,
+        zlib.error,
+    ):
         return None
 
 
@@ -98,7 +130,8 @@ def remember_context(career_key, context):
 
 def restored_context(career_key, token=None):
     """
-    Share a verified context with the week, playoff, and offseason requests.
+    Share a verified context with the week, playoff, and offseason
+    requests.
     """
     context = _decode_checkpoint(career_key, token)
     if context is not None:
