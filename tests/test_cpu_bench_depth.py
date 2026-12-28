@@ -2,9 +2,8 @@ from collections import Counter
 from dataclasses import replace
 from unittest import TestCase
 from app.lineups import lineup_context
-from app.simulation import roster_rules, validate_roster, roster_limit
+from app.simulation import roster_rules, validate_roster
 from app.retirement import fill_roster
-from app.main import CareerRequest, career_action
 from app.preseason import run, financial_ready
 from app.draft import build_draft
 from app.player_contracts import smart_cpu_roster_cuts

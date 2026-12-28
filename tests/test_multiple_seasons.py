@@ -5,7 +5,6 @@ from fastapi import HTTPException
 
 from app.league import (
     TEAMS,
-    TEAM_BY_ID,
     default_standings,
     generate_league_schedule,
     generate_schedule,

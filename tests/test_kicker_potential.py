@@ -5,7 +5,6 @@ from app.development import (
     initial_state,
     next_player,
     advance_context,
-    rating_view,
 )
 from app.lineups import lineup_context
 from app.draft import draft_class

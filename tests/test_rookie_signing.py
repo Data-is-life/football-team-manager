@@ -9,7 +9,7 @@ from app.career import (
     training_camp,
 )
 from app.draft import build_draft
-from app.lineups import lineup_context, replace_lineup_rosters
+from app.lineups import lineup_context
 from app.main import CareerRequest, career_action
 from app.player_contracts import (
     rookie_contract,

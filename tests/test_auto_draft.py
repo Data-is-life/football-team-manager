@@ -2,11 +2,10 @@ import unittest
 
 from fastapi import HTTPException
 from pydantic import ValidationError
-from app.career import cpu_cuts, offseason
+from app.career import cpu_cuts
 from app.draft import build_draft, cpu_pick, draft_class
 from app.lineups import lineup_context
 from app.main import CareerRequest, DraftRequest, career_action, rookie_draft
-from app.simulation import roster_for
 
 
 class AutoDraftTests(unittest.TestCase):

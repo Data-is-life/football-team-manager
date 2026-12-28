@@ -201,7 +201,6 @@ class FreeAgencyTests(TestCase):
 
     def test_cap_roster_and_retirement_boundaries(self):
         from app.lineups import replace_lineup_rosters
-        from app.retirement import retiring
 
         market, context = self.market()
         self.assertTrue(market['available'])

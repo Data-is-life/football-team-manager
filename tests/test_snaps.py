@@ -127,7 +127,6 @@ class SnapEngineTests(unittest.TestCase):
         # explicit
         # field-position flag on rush/completion, without altering their
         # draws.
-        from unittest.mock import patch
         from app import snaps
 
         roster = roster_for("seattle", 1234)

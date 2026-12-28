@@ -3,7 +3,6 @@ from unittest import TestCase
 from app.development import DevelopmentState
 from app.draft import build_draft, cpu_pick, draft_class, draft_value
 from app.lineups import lineup_context
-from app.simulation import roster_for
 
 
 class DraftValueTests(TestCase):

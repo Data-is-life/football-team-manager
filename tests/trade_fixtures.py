@@ -5,7 +5,7 @@ checks.
 from app.main import CareerRequest, career_action
 from app.lineups import lineup_context
 from app.preseason import run
-from app.trades import evaluate, player_value
+from app.trades import evaluate
 
 
 def trading_fixture():
