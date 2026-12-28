@@ -1,7 +1,18 @@
 import unittest
 
-from app.league import GROUPS, TEAMS, generate_league_schedule, generate_schedule, rotating_group
-from app.simulation import roster_for, simulate_game, simulate_league_week, simulate_through_week
+from app.league import (
+    GROUPS,
+    TEAMS,
+    generate_league_schedule,
+    generate_schedule,
+    rotating_group,
+)
+from app.simulation import (
+    roster_for,
+    simulate_game,
+    simulate_league_week,
+    simulate_through_week,
+)
 from app.standings import standings_through_week
 
 
@@ -15,7 +26,11 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(len(schedule), 255)
         for week in range(1, 18):
             games = [game for game in schedule if game.week == week]
-            participants = [team_id for game in games for team_id in (game.away_id, game.home_id)]
+            participants = [
+                team_id
+                for game in games
+                for team_id in (game.away_id, game.home_id)
+            ]
             self.assertEqual(len(games), 15)
             self.assertEqual(set(participants), {team.id for team in TEAMS})
 
@@ -34,16 +49,24 @@ class ScheduleTests(unittest.TestCase):
 
     def test_group_opponents_are_played_home_and_away(self) -> None:
         games = generate_schedule("san-francisco")
-        group_games = [game for game in games if game.reason == "Group rematch"]
+        group_games = [
+            game for game in games if game.reason == "Group rematch"
+        ]
         opponents = {game.opponent_id for game in group_games}
         self.assertEqual(len(opponents), 4)
         for opponent in opponents:
-            venues = {game.venue for game in group_games if game.opponent_id == opponent}
+            venues = {
+                game.venue
+                for game in group_games
+                if game.opponent_id == opponent
+            }
             self.assertEqual(venues, {"Home", "Away"})
 
     def test_rotation_covers_every_other_group_in_five_seasons(self) -> None:
         for group in GROUPS:
-            opponents = {rotating_group(group, season) for season in range(1, 6)}
+            opponents = {
+                rotating_group(group, season) for season in range(1, 6)
+            }
             self.assertEqual(opponents, set(GROUPS) - {group})
 
     def test_simulation_is_deterministic(self) -> None:
@@ -58,12 +81,24 @@ class ScheduleTests(unittest.TestCase):
         result = simulate_game("san-francisco", game, season=1)
         for side in ("home", "away"):
             box = result[side]
-            self.assertEqual(box["score"], box["scoring"]["touchdowns"] * 7 + box["scoring"]["field_goals"] * 3)
-            self.assertEqual(sum(row["yards"] for row in box["receiving"]), box["team_stats"]["passing_yards"])
-            self.assertEqual(sum(row["receptions"] for row in box["receiving"]), box["passing"][0]["completions"])
+            self.assertEqual(
+                box["score"],
+                box["scoring"]["touchdowns"] * 7
+                + box["scoring"]["field_goals"] * 3,
+            )
+            self.assertEqual(
+                sum(row["yards"] for row in box["receiving"]),
+                box["team_stats"]["passing_yards"],
+            )
+            self.assertEqual(
+                sum(row["receptions"] for row in box["receiving"]),
+                box["passing"][0]["completions"],
+            )
         possession_seconds = []
         for side in ("home", "away"):
-            minutes, seconds = result[side]["team_stats"]["time_of_possession"].split(":")
+            minutes, seconds = result[side]["team_stats"][
+                "time_of_possession"
+            ].split(":")
             possession_seconds.append(int(minutes) * 60 + int(seconds))
         self.assertEqual(sum(possession_seconds), 60 * 60)
 
@@ -79,23 +114,37 @@ class ScheduleTests(unittest.TestCase):
         league_week = simulate_league_week(season=1, week=1)
         self.assertEqual(len(league_week), 15)
         selected = next(
-            result for result in league_week
-            if "san-francisco" in (result["home"]["team"]["id"], result["away"]["team"]["id"])
+            result
+            for result in league_week
+            if "san-francisco" in (
+                result["home"]["team"]["id"],
+                result["away"]["team"]["id"],
+            )
         )
-        self.assertEqual(selected["home"]["score"], season["result"]["home"]["score"])
-        self.assertEqual(selected["away"]["score"], season["result"]["away"]["score"])
+        self.assertEqual(
+            selected["home"]["score"], season["result"]["home"]["score"]
+        )
+        self.assertEqual(
+            selected["away"]["score"], season["result"]["away"]["score"]
+        )
 
     def test_roster_names_are_unique_within_team(self) -> None:
         roster = roster_for("san-francisco")
-        self.assertEqual(len({player.name for player in roster.values()}), len(roster))
+        self.assertEqual(
+            len({player.name for player in roster.values()}), len(roster)
+        )
 
     def test_standings_include_six_complete_groups(self) -> None:
         data = standings_through_week(season=1, week=5)
         self.assertEqual(len(data["groups"]), 6)
-        self.assertTrue(all(len(group["teams"]) == 5 for group in data["groups"]))
+        self.assertTrue(
+            all(len(group["teams"]) == 5 for group in data["groups"])
+        )
         rows = [row for group in data["groups"] for row in group["teams"]]
         self.assertEqual(len({row["team"]["id"] for row in rows}), 30)
-        self.assertTrue(all(row["wins"] + row["losses"] + row["ties"] == 5 for row in rows))
+        self.assertTrue(
+            all(row["wins"] + row["losses"] + row["ties"] == 5 for row in rows)
+        )
 
     def test_league_order_includes_all_teams_ranked_by_record(self) -> None:
         data = standings_through_week(season=1, week=7)
@@ -107,14 +156,21 @@ class ScheduleTests(unittest.TestCase):
         order = data["league_order"]
         self.assertEqual(len(order), 30)
         self.assertEqual(set(order), rows.keys())
-        scores = [2 * rows[team_id]["wins"] + rows[team_id]["ties"] for team_id in order]
+        scores = [
+            2 * rows[team_id]["wins"] + rows[team_id]["ties"]
+            for team_id in order
+        ]
         self.assertEqual(scores, sorted(scores, reverse=True))
 
     def test_playoff_race_has_six_winners_and_eight_wildcards(self) -> None:
         race = standings_through_week(season=1, week=7)["playoff_race"]
         self.assertEqual(len(race), 14)
-        self.assertEqual(sum(row["qualification"] == "Group winner" for row in race), 6)
-        self.assertEqual(sum(row["qualification"] == "Wildcard" for row in race), 8)
+        self.assertEqual(
+            sum(row["qualification"] == "Group winner" for row in race), 6
+        )
+        self.assertEqual(
+            sum(row["qualification"] == "Wildcard" for row in race), 8
+        )
         self.assertEqual([row["seed"] for row in race if row["bye"]], [1, 2])
 
     def test_league_records_balance(self) -> None:
@@ -123,8 +179,13 @@ class ScheduleTests(unittest.TestCase):
             for group in standings_through_week(season=1, week=4)["groups"]
             for row in group["teams"]
         ]
-        self.assertEqual(sum(row["wins"] for row in rows), sum(row["losses"] for row in rows))
-        self.assertEqual(sum(row["wins"] + row["losses"] + row["ties"] for row in rows), 120)
+        self.assertEqual(
+            sum(row["wins"] for row in rows),
+            sum(row["losses"] for row in rows),
+        )
+        self.assertEqual(
+            sum(row["wins"] + row["losses"] + row["ties"] for row in rows), 120
+        )
 
 
 if __name__ == "__main__":

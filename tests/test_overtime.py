@@ -31,15 +31,21 @@ class OvertimeTests(unittest.TestCase):
                 rng = Mock()
                 rng.random.side_effect = [0.5, draw]
                 self.assertTrue(resolve_overtime(home, away, rng))
-                winner, loser = (home, away) if winner_index == 0 else (away, home)
+                winner, loser = (
+                    (home, away) if winner_index == 0 else (away, home)
+                )
                 self.assertEqual(winner["score"], 27)
                 self.assertEqual(loser["score"], 24)
                 self.assertEqual(winner["scoring"]["field_goals"], 2)
                 self.assertEqual(winner["kicking"][0]["field_goals_made"], 2)
-                self.assertEqual(winner["kicking"][0]["field_goals_attempted"], 3)
-                self.assertEqual(winner["score"],
-                                 winner["scoring"]["touchdowns"] * 7
-                                 + winner["scoring"]["field_goals"] * 3)
+                self.assertEqual(
+                    winner["kicking"][0]["field_goals_attempted"], 3
+                )
+                self.assertEqual(
+                    winner["score"],
+                    winner["scoring"]["touchdowns"] * 7
+                    + winner["scoring"]["field_goals"] * 3,
+                )
 
     def test_overtime_can_still_end_tied(self):
         home, away = box("seattle"), box("san-francisco")
