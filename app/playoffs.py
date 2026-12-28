@@ -2,7 +2,7 @@ from dataclasses import asdict
 from functools import lru_cache
 
 from .league import TEAM_BY_ID, ScheduledGame
-from .simulation import roster_for, simulate_game
+from .simulation import simulate_game
 from .season_drops import statistical_roster
 from .player_stats import aggregate_player_stats
 from .standings import standings_through_week
@@ -117,7 +117,6 @@ def playoffs_through_round(
 ) -> dict:
     if team_id not in TEAM_BY_ID:
         raise KeyError(f"Unknown team: {team_id}")
-    from .starter_choices import context_for_week
 
     snapshot = postseason_snapshot(
         season, round_number, run_seed, prior_standings, roster_context

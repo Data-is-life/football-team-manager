@@ -6,8 +6,7 @@ from dataclasses import asdict
 from functools import lru_cache
 
 from .league import TEAMS, TEAM_BY_ID
-from .simulation import roster_for, simulate_league_week
-from .starter_choices import context_for_week
+from .simulation import simulate_league_week
 from .season_drops import statistical_roster
 
 METRICS = (

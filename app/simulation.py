@@ -1210,7 +1210,6 @@ def simulate_through_week(
     roster_context: tuple = (),
 ) -> dict[str, object]:
     from .season_drops import statistical_roster
-    from .starter_choices import context_for_week
 
     schedule = generate_schedule(
         team_id=team_id,
