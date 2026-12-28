@@ -1,4 +1,3 @@
-from collections import Counter
 from dataclasses import replace
 from unittest import TestCase
 from unittest.mock import patch
@@ -14,10 +13,9 @@ from app.player_contracts import (
     contract_payload,
     pending_renewals,
     renew_player,
-    payroll,
     cap_ready,
 )
-from app.simulation import ROSTER_RULES, validate_roster
+from app.simulation import validate_roster
 
 
 class ReSigningTests(TestCase):

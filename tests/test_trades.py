@@ -8,11 +8,9 @@ from app.player_contracts import (
     veteran_contract,
     contract_potential,
 )
-from app.trades import evaluate, replay, eligibility, swap_context
+from app.trades import evaluate, replay, eligibility
 from app.main import CareerRequest, career_action
 from app.career import replay_career
-from app.preseason import run, financial_ready
-from app.draft import build_draft
 from fastapi import HTTPException
 
 

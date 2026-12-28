@@ -1,4 +1,3 @@
-from dataclasses import replace
 import unittest
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -9,7 +8,6 @@ from app.lineups import lineup_context
 from app.starter_choices import (
     with_starters,
     context_for_week,
-    selected_roster,
 )
 from app.simulation import (
     ROSTER_RULES,

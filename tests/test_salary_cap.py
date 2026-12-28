@@ -3,7 +3,7 @@ from unittest import TestCase
 from unittest.mock import patch
 from fastapi import HTTPException
 
-from app.career import offseason, replay_career
+from app.career import replay_career
 from app.draft import build_draft
 from app.lineups import lineup_context, replace_lineup_rosters
 from app.main import CareerRequest, career_action, profile_payload

@@ -6,7 +6,7 @@ from app.lineups import lineup_context, replace_lineup_rosters
 from app.development import advance_context
 from app.career import training_camp, offseason, replay_career, cpu_cuts
 from app.draft import build_draft
-from app.main import CareerRequest, career_action, profile_payload
+from app.main import CareerRequest, career_action
 from app.player_contracts import (
     PlayerContract,
     record_release,
@@ -16,9 +16,7 @@ from app.player_contracts import (
     payroll_payload,
     cap_ready,
     renew_player,
-    sign_retained_rookies,
     contract_expired,
-    guaranteed_cpu_offseason,
 )
 from app.retirement import retiring
 from app.simulation import validate_roster

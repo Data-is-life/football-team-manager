@@ -3,7 +3,7 @@ from dataclasses import replace
 from unittest import TestCase
 
 from fastapi import HTTPException
-from app.career import cpu_cuts, drop_players, offseason, replay_career
+from app.career import cpu_cuts, drop_players, replay_career
 from app.development import advance_context
 from app.draft import build_draft
 from app.lineups import lineup_context, replace_lineup_rosters

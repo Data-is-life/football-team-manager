@@ -1,5 +1,4 @@
 from collections import Counter
-from dataclasses import replace
 from unittest import TestCase
 from app.lineups import lineup_context
 from app.simulation import (

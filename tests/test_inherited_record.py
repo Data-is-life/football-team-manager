@@ -3,7 +3,7 @@ override.
 """
 
 from unittest import TestCase
-from app.league import generate_schedule, TEAM_BY_ID
+from app.league import generate_schedule
 from app.lineups import lineup_context
 from app.simulation import (
     inherited_win_weeks,

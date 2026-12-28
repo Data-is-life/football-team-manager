@@ -21,7 +21,6 @@ from app.free_agency import free_agency, free_agency_order
 from app.player_contracts import (
     payroll_floor,
     salary_cap,
-    sign_retained_rookies,
     contract_terms,
     record_release,
 )

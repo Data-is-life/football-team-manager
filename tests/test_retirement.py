@@ -8,7 +8,7 @@ from app.development import advance_context
 from app.lineups import lineup_context
 from app.retirement import FINAL_AGE, retirement_age, retiring, fill_roster
 from app.simulation import ROSTER_RULES, roster_for, validate_roster
-from app.draft import build_draft, cpu_pick
+from app.draft import build_draft
 from app.career import offseason, replay_career
 from app.main import CareerRequest, career_action, profile_payload
 

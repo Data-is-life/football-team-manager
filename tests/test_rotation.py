@@ -1,5 +1,4 @@
 from dataclasses import replace
-import random
 import unittest
 
 from app.career import cpu_cuts, offseason, replay_career
@@ -7,7 +6,6 @@ from app.development import (
     DevelopmentState,
     advance_context,
     next_player,
-    with_rosters,
 )
 from app.draft import build_draft
 from app.league import generate_schedule
