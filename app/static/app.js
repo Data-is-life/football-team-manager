@@ -29,6 +29,7 @@ const NEW_CAREER_RULES = 60;
 const CURRENT_SAVE_VERSION = 61;
 let activeLineupRules = NEW_CAREER_RULES;
 const legacySalaryGuide=document.querySelector("#salary-growth-guide").textContent;
+const legacyPlayerSalaryGuide = document.querySelector("#player-salary-guide").textContent;
 const legacyCampGuide=document.querySelector("#training-camp-guide").textContent;
 const legacyContractGuides = Object.fromEntries(["re-signing-guide", "salary-demand-guide", "salary-curve-guide"].map(id => [id, document.getElementById(id).textContent]));
 let activeDevelopmentStart = 1;
@@ -863,9 +864,20 @@ function renderHelp() {
   const teamRatingGuide = document.querySelector("#team-rating-guide");
   teamRatingGuide.hidden = activeLineupRules < 38;
   teamRatingGuide.textContent = "Position ratings use current ability in fixed depth slots. QB: 95/5%; WR: 40/30/20/10%; RB and TE: 75/25%; OL: starters average 85%, sixth 10%, seventh 5%; DL and LB: starters average 75%, next backup 20%, last backup 5%; CB: first two average 75%, third 20%, fourth 5%; S: first two average 75%, third 25%. Missing slots contribute zero, with no redistribution. Offense = (QB×1.20 + WR×0.90 + RB×0.90 + TE×0.80 + OL×1.20) ÷ 5. Defense = (CB + DL + LB + S) ÷ 4. Overall = (Offense + Defense) ÷ 2. K1 sets the separate kicking position rating. Games and ranking order use full precision; displayed team ratings round to the nearest whole number. Positional interactions are reserved for the future drive engine.";
-  document.querySelector("#player-salary-guide").hidden = activeLineupRules < 15;
+  const playerSalaryGuide = document.querySelector("#player-salary-guide");
+  playerSalaryGuide.hidden = activeLineupRules < 15;
+  playerSalaryGuide.textContent = activeLineupRules >= 45
+    ? "Signed salaries are fixed for the contract term. Unsigned rookie offers and expired contracts do not count toward the salary cap or payroll floor. Guaranteed salary owed to released players counts as dead cap through the end of the contract. In Roster, open Payroll breakdown to see signed salaries and dead cap, and use the release preview to see how a cut affects cap space."
+    : legacyPlayerSalaryGuide;
   document.querySelector("#salary-growth-guide").hidden = activeLineupRules < 17;
   document.querySelector("#salary-growth-guide").textContent=activeLineupRules>=31 ? "The payroll minimum is exactly 60% of the salary cap. Both limits are hard and must be resolved before training camp. Signed salaries plus retained rookie commitments count toward the minimum; dead cap only counts against the maximum. New free agents must fit remaining cap space even while the roster is above 38. Signed salaries and voluntary increases are guaranteed." : legacySalaryGuide;
+  if (activeLineupRules >= 45) {
+    const signingRule = activeLineupRules >= 48
+      ? "Free-agent signings must fit available cap space and can temporarily put the roster above 38."
+      : "Free-agent signings require available cap space and an open roster spot.";
+    document.querySelector("#salary-growth-guide").textContent =
+      `Clear any cap overage before opening free agency. Only signed, unexpired salaries count toward the 60% payroll floor, which you must meet before starting the season. Dead cap counts against the cap. ${signingRule} Signed salaries and voluntary increases are guaranteed.`;
+  }
   if (activeLineupRules>=35) document.querySelector("#salary-growth-guide").textContent += " Each offseason, the league cap rises 2–10%, usually near 6%. New salary demands, rookie pay and minimum salaries follow the same cap growth. Signed salaries stay fixed. Reloading preserves the announced cap.";
   if (activeLineupRules>=36) document.querySelector("#salary-growth-guide").textContent += " Normal veteran demands use each position's best league-wide current/potential average: QB 21%, WR 14%, RB 7.5%, TE 6%, OL 10%, DL 12%, LB 16%, CB 11%, S 8%, K 2.5% of the cap. Anchors refresh before offseason renewals and remain fixed through the market and camp. Wave pricing and destination premiums apply afterward.";
   for (const [id, text] of Object.entries(legacyContractGuides)) document.getElementById(id).textContent = text;
@@ -879,7 +891,10 @@ function renderHelp() {
     for(const id of ['salary-growth-guide','salary-demand-guide','salary-curve-guide','re-signing-guide']){
       const el=document.getElementById(id);el.textContent=el.textContent.replaceAll('before training camp','before the season').replaceAll('pre-camp market','own-player signing stage').replaceAll('pre-camp ratings','preseason ratings').replaceAll('market and camp','market').replaceAll('Wave pricing and destination premiums','Destination premiums').replaceAll('wave pricing and team premiums','team premiums').replaceAll('even while the roster is above 38','with an open roster spot');
     }
-    document.querySelector('#rookie-contract-guide').textContent='Drafted rookies reserve their draft-slot salary. Sign or release each rookie during own-player signing before free agency. Signed contracts are fully guaranteed. Rookie outcomes are revealed when the season starts.';
+    const rookiePay = activeLineupRules >= 45
+      ? "Drafted rookies receive a draft-slot salary offer."
+      : "Drafted rookies reserve their draft-slot salary.";
+    document.querySelector('#rookie-contract-guide').textContent = `${rookiePay} Sign or release each rookie during own-player signing before free agency. Signed contracts are fully guaranteed. Rookie outcomes are revealed when the season starts.`;
     document.querySelector('#training-camp-guide').textContent=`Season ends → Draft → Sign your own players and drafted rookies → Free agency → Roster review → Start season. Aging, development and rookie outcomes happen automatically once at the start of the new season. Rookie outcomes: ${activeLineupRules>=50?'your rookies have 25% boom, 5% bust, 70% regular development; CPU rookies have 25% boom, 25% bust, 50% regular development':'25% boom, 25% bust, 50% regular development'}. Free-agent prices are fixed. An unsigned player can return for one more season, then leaves the pool.`;
   }
   document.querySelector("#training-camp-guide").hidden = activeLineupRules < 18;

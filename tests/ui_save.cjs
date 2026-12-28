@@ -73,6 +73,15 @@ async function checks() {
  const undismissed=saved(p);p.dom.window.close();p=await restored(undismissed);
  assert.equal(p.d.querySelector('#career-welcome').hidden,false);
  p.d.querySelector('#welcome-help').click();assert.equal(p.d.querySelector('#panel-help').hidden,false);
+ const salaryGuide = p.d.querySelector('#player-salary-guide').textContent;
+ const capGuide = p.d.querySelector('#salary-growth-guide').textContent;
+ assert.match(salaryGuide, /Unsigned rookie offers and expired contracts do not count/);
+ assert.match(salaryGuide, /dead cap/);
+ assert.match(capGuide, /Only signed, unexpired salaries count toward the 60% payroll floor/);
+ assert.match(capGuide, /before opening free agency/);
+ assert.match(capGuide, /temporarily put the roster above 38/);
+ assert.doesNotMatch(capGuide, /retained rookie commitments|open roster spot/);
+ assert.match(p.d.querySelector('#rookie-contract-guide').textContent, /draft-slot salary offer/);
  assert.equal(new Set([...p.d.querySelectorAll('[id]')].map(n=>n.id)).size,p.d.querySelectorAll('[id]').length);
  assert.ok([...p.d.querySelectorAll('#rating-method,#development-note,#contract-rules,#draft-format,#rotation-note,#tiebreaker-note')].every(node=>node.closest('#panel-help')));
  assert.equal(saved(p),undismissed,'Opening help must not change a save');
