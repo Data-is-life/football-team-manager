@@ -31,7 +31,6 @@ from .player_contracts import (
 )
 from .retirement import retiring, fill_roster
 from .simulation import (
-    ranked_players,
     roster_rules,
     roster_limit,
     roster_minimum,

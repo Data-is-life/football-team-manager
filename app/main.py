@@ -33,6 +33,7 @@ from .simulation import (
     roster_rules,
     roster_limit,
     roster_minimum,
+    ranked_players,
 )
 from .attributes import ATTRIBUTE_INFO, attribute_keys
 from .ratings import rating_payload
@@ -48,7 +49,6 @@ from .player_contracts import (
     contract_expired,
 )
 from .lineups import lineup_context, replace_lineup_rosters
-from .simulation import ranked_players
 from .draft import build_draft
 from .career import (
     offseason,

@@ -7,8 +7,7 @@ from dataclasses import dataclass, field, replace
 
 from .drives import Totals, clamp, matchup
 from .rotation import position_roles, receiving_weights
-from .situations import clock_strategy
-from .situations import play_call as situational_play_call
+from .situations import clock_strategy, play_call as situational_play_call
 
 SNAP_RULES = 52
 CALIBRATION_RULES = 53
