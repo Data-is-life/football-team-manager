@@ -9,8 +9,13 @@ from app.simulation import simulate_league_week
 
 
 def box(made, attempted, extra_points=0):
-    return {"kicking": [{"field_goals_made": made, "field_goals_attempted": attempted,
-                         "extra_points_made": extra_points}]}
+    return {
+        "kicking": [{
+            "field_goals_made": made,
+            "field_goals_attempted": attempted,
+            "extra_points_made": extra_points,
+        }]
+    }
 
 
 class KickingTests(unittest.TestCase):
@@ -30,7 +35,9 @@ class KickingTests(unittest.TestCase):
         row = result["kicking"][0]
         self.assertEqual(row["field_goal_percentage"], 0)
         self.assertIsNone(row["longest_field_goal"])
-        self.assertFalse(any(kick["made"] for kick in row["field_goal_attempts"]))
+        self.assertFalse(
+            any(kick["made"] for kick in row["field_goal_attempts"])
+        )
 
     def test_longer_miss_is_excluded(self):
         result = box(1, 2, 2)
@@ -51,8 +58,10 @@ class KickingTests(unittest.TestCase):
         self.assertEqual(row["longest_field_goal"], 55)
         self.assertEqual(row["field_goal_percentage"], 100)
         self.assertEqual(row["kicking_points"], 7)
-        self.assertEqual(row["field_goal_attempts"][-1],
-                         {"distance_yards": 55, "made": True, "overtime": True})
+        self.assertEqual(
+            row["field_goal_attempts"][-1],
+            {"distance_yards": 55, "made": True, "overtime": True},
+        )
 
     def test_overtime_can_be_the_only_field_goal(self):
         result = box(1, 1)
@@ -79,19 +88,37 @@ class KickingTests(unittest.TestCase):
             made = [kick for kick in attempts if kick["made"]]
             self.assertEqual(len(attempts), row["field_goals_attempted"])
             self.assertEqual(len(made), row["field_goals_made"])
-            self.assertEqual(row["longest_field_goal"],
-                             max((kick["distance_yards"] for kick in made), default=None))
-            expected_pct = len(made) / len(attempts) * 100 if attempts else None
+            self.assertEqual(
+                row["longest_field_goal"],
+                max((kick["distance_yards"] for kick in made), default=None),
+            )
+            expected_pct = (
+                len(made) / len(attempts) * 100 if attempts else None
+            )
             self.assertEqual(row["field_goal_percentage"], expected_pct)
-            self.assertEqual(row["extra_points_attempted"], result["scoring"]["touchdowns"])
-            self.assertEqual(row["kicking_points"], 3 * len(made) + row["extra_points_made"])
-            self.assertEqual(result["score"], 6 * result["scoring"]["touchdowns"] + row["kicking_points"])
-            overtime_winner = game["overtime"] and result["score"] > game[other]["score"]
-            self.assertEqual(sum(kick["overtime"] for kick in attempts), int(overtime_winner))
+            self.assertEqual(
+                row["extra_points_attempted"], result["scoring"]["touchdowns"]
+            )
+            self.assertEqual(
+                row["kicking_points"], 3 * len(made) + row["extra_points_made"]
+            )
+            self.assertEqual(
+                result["score"],
+                6 * result["scoring"]["touchdowns"] + row["kicking_points"],
+            )
+            overtime_winner = (
+                game["overtime"] and result["score"] > game[other]["score"]
+            )
+            self.assertEqual(
+                sum(kick["overtime"] for kick in attempts),
+                int(overtime_winner),
+            )
             for kick in attempts:
                 self.assertIsInstance(kick["distance_yards"], int)
                 self.assertGreaterEqual(kick["distance_yards"], 18)
-                self.assertLessEqual(kick["distance_yards"], 55 if kick["overtime"] else 62)
+                self.assertLessEqual(
+                    kick["distance_yards"], 55 if kick["overtime"] else 62
+                )
                 if kick["overtime"]:
                     self.assertTrue(kick["made"])
 
@@ -100,7 +127,10 @@ class KickingTests(unittest.TestCase):
         for week in range(1, 18):
             for game in simulate_league_week(1, week):
                 self.assert_game(game)
-                overtime_wins += bool(game["overtime"] and game["home"]["score"] != game["away"]["score"])
+                overtime_wins += bool(
+                    game["overtime"]
+                    and game["home"]["score"] != game["away"]["score"]
+                )
         self.assertGreater(overtime_wins, 0)
 
     def test_every_playoff_round(self):

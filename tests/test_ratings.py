@@ -20,27 +20,58 @@ class BasicRatingTests(unittest.TestCase):
                 if age >= 30:
                     self.assertEqual(values['potential_rating'], current)
                 elif age <= 24 and current <= 81:
-                    self.assertGreaterEqual(values['potential_rating'] - current, 6)
-                    self.assertLessEqual(values['potential_rating'] - current, 18)
+                    self.assertGreaterEqual(
+                        values['potential_rating'] - current, 6
+                    )
+                    self.assertLessEqual(
+                        values['potential_rating'] - current, 18
+                    )
                 else:
                     maximum = 18 if age <= 24 else 2 * (30 - age)
-                    self.assertLessEqual(values['potential_rating'] - current, maximum)
+                    self.assertLessEqual(
+                        values['potential_rating'] - current, maximum
+                    )
 
-    def test_potential_is_stable_across_depth_changes_and_identity_is_unchanged(self):
+    def test_potential_is_stable_across_depth_changes_and_identity_is_unchanged(
+        self,
+    ):
         player = draft_class(1, 1234)[0]
         self.assertEqual(rating_payload(player), rating_payload(player))
-        self.assertEqual(rating_payload(player), rating_payload(replace(player, depth=8)))
-        before = (player.id, player.rating, player.attributes, player.age, player.experience)
+        self.assertEqual(
+            rating_payload(player), rating_payload(replace(player, depth=8))
+        )
+        before = (
+            player.id,
+            player.rating,
+            player.attributes,
+            player.age,
+            player.experience,
+        )
         player_payload(player)
-        self.assertEqual(before, (player.id, player.rating, player.attributes, player.age, player.experience))
+        self.assertEqual(
+            before,
+            (
+                player.id,
+                player.rating,
+                player.attributes,
+                player.age,
+                player.experience,
+            ),
+        )
 
-    def test_profiles_rookies_and_career_profiles_share_the_basic_ratings(self):
+    def test_profiles_rookies_and_career_profiles_share_the_basic_ratings(
+        self,
+    ):
         for seed in (0, 1234):
             profile = team_profile('seattle', seed)
-            career = career_action('seattle', CareerRequest(action='profile', run_seed=seed))
+            career = career_action(
+                'seattle', CareerRequest(action='profile', run_seed=seed)
+            )
             self.assertEqual(profile, career)
             for player in roster_for('seattle', seed).values():
-                api = next(p for p in profile['roster'] if p['id'] == player.id)
+                api = next(
+                    p for p in profile['roster'] if p['id'] == player.id
+                )
                 self.assertEqual(api['rating'], player.rating)
                 for key, value in rating_payload(player).items():
                     self.assertEqual(api[key], value)
