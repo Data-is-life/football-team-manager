@@ -2096,6 +2096,7 @@ form.addEventListener("submit", async (event) => {
 });
 
 function updateSimulationControls() {
+  const focused = document.activeElement;
   const ended = careerEnded();
   const complete = currentWeek >= 17;
   const disabled = cutBusy || weekSimulationBusy || restoring || !activeTeamId || complete || ended;
@@ -2108,6 +2109,12 @@ function updateSimulationControls() {
   stopSeasonButton.disabled = stopSeasonRequested;
   document.querySelector("#change-team-button").disabled = seasonSimulationActive;
   updatePhaseActions();
+  if (stopSeasonButton.hidden && (focused === stopSeasonButton
+      || (!seasonSimulationActive && focused === seasonSimulationStatus))) {
+    const next = !simulateButton.hidden && !simulateButton.disabled ? simulateButton
+      : !playoffsStart.hidden ? playoffsStart : document.querySelector("#view-gm");
+    next.focus({ preventScroll: true });
+  }
   if(seasonDropsAvailable())renderCuts();
 }
 
@@ -2208,8 +2215,11 @@ document.querySelector("#season-confirm-start").addEventListener("click", () => 
 stopSeasonButton.addEventListener("click", () => {
   if (!seasonSimulationActive || currentWeek >= 17 || careerEnded()) return;
   stopSeasonRequested = true;
-  stopSeasonButton.disabled = true;
   seasonSimulationStatus.textContent = "Stopping after the current week finishes…";
+  if (document.activeElement === stopSeasonButton) {
+    seasonSimulationStatus.focus({ preventScroll: true });
+  }
+  stopSeasonButton.disabled = true;
 });
 
 document.querySelector("#away-tab").addEventListener("click", () => selectBoxScore("away"));
