@@ -62,6 +62,7 @@ async function checks(){
  await finished(p);assert.deepEqual(p.state.weeks.map(r=>r.week),Array.from({length:17},(_,i)=>i+1));assert.deepEqual(p.state.saved,Array.from({length:17},(_,i)=>i+1));assert.equal(p.state.maxActive,1);
  assert.equal(q(p,'#view-roster').getAttribute('aria-selected'),'true');assert.equal(q(p,'#simulate-season').disabled,true);assert.equal(q(p,'#simulate-button').disabled,true);assert.equal(q(p,'#simulate-button').hidden,true);assert.equal(q(p,'#simulate-season').hidden,true);
  assert.equal(q(p,'#simulation-more').hidden,true);assert.equal(q(p,'#season-confirm-dialog').open,false);assert.equal(save(p).playoffRound,null);assert.equal(save(p).draftChoices,null);assert.equal(save(p).season,1);assert.equal(q(p,'#next-season').hidden,true);assert.equal(q(p,'#playoffs-start').hidden,false);assert.equal(p.state.other.length,0,'Batch must not reveal/simulate postseason, draft, or new season');
+ assert.equal(p.d.activeElement.id,'playoffs-start','A completed season moves focus to View playoffs');
  const whole=snapshot(p);p.dom.window.close();p=await restore(legacy());
  for(let week=1;week<=17;week++){q(p,'#simulate-button').click();await until(()=>save(p).week===week&&!q(p,'#simulate-button').textContent.includes('Simulating'))}
  assert.deepEqual(snapshot(p),whole,'Whole-season and manual-week results/stats/standings must match');p.dom.window.close();
@@ -72,12 +73,14 @@ async function checks(){
  q(p,'#change-team-button').disabled=false;q(p,'#change-team-button').click();assert.equal(q(p,'#franchise-setup').hidden,true);
  q(p,'#team-select').value='miami';q(p,'#team-form').dispatchEvent(new p.w.Event('submit',{cancelable:true}));assert.equal(p.state.other.length,0);
  q(p,'#stop-season').click();assert.match(q(p,'#season-simulation-status').textContent,/Stopping/);p.state.release();await finished(p,3);
+ assert.equal(p.d.activeElement.id,'simulate-button','Stopping returns focus to the next week action');
  assert.deepEqual(p.state.weeks.map(r=>r.week),[1,2,3]);assert.deepEqual(p.state.saved,[1,2,3]);assert.equal(q(p,'#simulate-season').disabled,false);assert.equal(q(p,'#simulate-season').hidden,false);assert.equal(q(p,'#simulate-button').hidden,false);assert.equal(q(p,'#change-team-button').disabled,false);
  const stopped=save(p);p.dom.window.close();p=await restore(stopped);assert.equal(p.state.weeks.length,0,'Reload must not resume a batch automatically');assert.equal(q(p,'#stop-season').hidden,true);assert.equal(q(p,'#season-simulation-status').textContent,'');
  startSeason(p);await finished(p);assert.equal(p.state.weeks[0].week,4);p.dom.window.close();
  for(const failure of ['failWeek','mismatchWeek']){
   p=await restore(legacy(),{[failure]:4});startSeason(p);await until(()=>!q(p,'#error').hidden&&q(p,'#stop-season').hidden);
   assert.equal(save(p).week,3);assert.deepEqual(p.state.saved,[1,2,3]);assert.match(q(p,'#season-simulation-status').textContent,/Week 4/);assert.equal(q(p,'#simulate-season').disabled,false);assert.equal(q(p,'#simulate-season').hidden,false);assert.equal(q(p,'#simulate-button').hidden,false);
+  assert.equal(p.d.activeElement.id,'simulate-button','An error returns focus to the retry action');
   p.state[failure]=null;startSeason(p);await finished(p);assert.deepEqual(p.state.weeks.map(r=>r.week),[1,2,3,4,...Array.from({length:14},(_,i)=>i+4)]);p.dom.window.close();
  }
  // A storage failure keeps in-page progress moving and preserves the last durable checkpoint.
@@ -98,7 +101,12 @@ async function checks(){
  const id=final.standings.groups.flatMap(g=>g.teams).find(row=>!final.standings.playoff_race.some(f=>f.team.id===row.team.id)).team.id;
  const dead={...modern,teamId:id,season:4,lineupRules:1,developmentStart:null,rebuildTeam:null,priorStandings:ranks,history:[1,2,3].map(season=>({season,wins:6,losses:11,ties:0,championId:'seattle',playoffFinish:'Missed playoffs'}))};
  p=await restore(dead);startSeason(p);await finished(p);assert.match(q(p,'#contract-status').textContent,/Fired/);assert.match(q(p,'#season-simulation-status').textContent,/career has ended/);assert.equal(q(p,'#playoffs-start').hidden,true);assert.equal(q(p,'#simulate-season').disabled,true);
+ assert.equal(p.d.activeElement.id,'view-gm','A career ending moves focus to GM Records');
  const count=p.state.weeks.length;q(p,'#simulate-season').disabled=false;q(p,'#simulate-season').click();assert.equal(p.state.weeks.length,count);p.dom.window.close();
+ p=await restore(legacy(16),{holdWeek:17});startSeason(p);await until(()=>Boolean(p.state.release));
+ q(p,'#view-standings').focus();p.state.release();await finished(p);
+ assert.equal(p.d.activeElement.id,'view-standings','Finishing preserves focus if the player moved it');
+ p.dom.window.close();
  console.log('Season simulation UI checks passed: secondary More actions, exact game counts/ranges, safe Cancel/Escape/default focus, no requests before confirmation, stale/duplicate confirmations, phase visibility,  17 sequential weekly saves, manual-result parity, partial saves, safe stop/reload/resume, duplicate and team-change guards, failed/mismatched-response recovery, later-season roster context, postseason/draft boundaries, qualification messages, and firing.');
 }
 (async()=>{const server=spawn(process.env.PYTHON||'python',['-m','uvicorn','app.main:app','--host','127.0.0.1','--port','8777'],{cwd:root,stdio:['ignore','pipe','pipe']});let logs='';server.stdout.on('data',d=>logs+=d);server.stderr.on('data',d=>logs+=d);try{for(let i=0;;i++){if(server.exitCode!==null)throw new Error(logs);try{if((await fetch(base+'/api/teams')).ok)break}catch{}if(i===100)throw new Error(logs);await new Promise(r=>setTimeout(r,100))}await checks()}finally{server.kill()}})().catch(e=>{console.error(e);process.exitCode=1});
