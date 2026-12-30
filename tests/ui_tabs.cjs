@@ -492,6 +492,7 @@ async function checkUI() {
    });
   }
   checkPlayoffHighlight(await (await fetch(base+`/api/playoffs/${id}/round/0?run_seed=${fixtureSeed}`)).json());
+  let previousOwnRound=0, previousBoxOpen=false;
   for(let round=1;round<=4;round++) {
    if(index===0 && round===2) {
     fail=true;advance.click();
@@ -523,6 +524,12 @@ async function checkUI() {
    assert.equal(d.querySelectorAll('#playoff-bracket .playoff-game-card').length,state.rounds.reduce((sum,r)=>sum+r.games.length,0)+(state.upcoming?.games.length??0));
    if(latestOwn) {
     assert.equal(holder.querySelector('h3').textContent,`Your ${ownRound.name} game · ${expectedOutcome==='win'?'Win':'Loss'}`);
+    const box=holder.querySelector('details');
+    assert.equal(box.open,ownRound.number===previousOwnRound && previousBoxOpen,
+     'Keep the box score disclosure state when advancing without a new team game');
+    box.open=round!==3;
+    previousOwnRound=ownRound.number;
+    previousBoxOpen=box.open;
     const stats=holder.querySelector('.player-stats');
     const teamResult=latestOwn.result[latestOwn.home.team.id===id?'home':'away'];
     checkEfficiency(stats,teamResult);

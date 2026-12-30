@@ -2410,6 +2410,7 @@ function updateOffseasonActions() {
 }
 
 function renderPostseason(data) {
+  const previousRound = completedPlayoffRound;
   rosterTotals.playoffs = data.roster_stats;
   renderRosterStats();
   playoffState = data;
@@ -2452,7 +2453,9 @@ function renderPostseason(data) {
 
   const ownGame = document.querySelector("#your-playoff-game");
   ownGame.hidden = !latestOwn;
-  if (latestOwn) {
+  // Later rounds leave completed team games unchanged. Keep the existing
+  // box score so its open or closed state is preserved.
+  if (latestOwn && latestOwn.round.number > previousRound) {
     const { round, game } = latestOwn;
     ownGame.innerHTML = `<h3>Your ${round.name} game · ${won ? "Win" : "Loss"}</h3>
       ${playoffGameCard(game)}
