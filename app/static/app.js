@@ -3326,7 +3326,11 @@ function renderFreeAgency() {
     button.setAttribute("aria-label", `Sign ${p.name}, ${p.position}`);
     button.setAttribute("aria-expanded", String(p === pendingFreeAgent));
     button.setAttribute("aria-controls", "fa-confirmation");
-    if (!p.affordable) button.title = "Requires cap space and an open roster spot, with room for required minimums";
+    if (!p.affordable) {
+      button.title = activeLineupRules >= 31
+        ? "Requires enough cap space for this contract and required roster minimums"
+        : "Requires cap space and an open roster spot, with room for required minimums";
+    }
     cell.append(button); row.append(cell); return row;
   });
   const body = document.querySelector("#fa-players");
