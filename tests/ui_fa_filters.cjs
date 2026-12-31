@@ -10,12 +10,20 @@ const players=[
  {id:'old',name:'Veteran',position:'QB',age:35,current_rating:70,potential_rating:70,annual_salary:500000,years:1,affordable:true}
 ];
 w.eval(fs.readFileSync(path.join(root,'app/static/app.js'),'utf8')+`
-freeAgencyState=${JSON.stringify({available:players,profile:{payroll:{cap_space:2000000},roster:[]},order:[],transactions:[],complete:false})};window.setTestCap=value=>{freeAgencyState.profile.payroll.cap_space=value;renderFreeAgency();};window.emptyTestMarket=()=>{freeAgencyState.available=[];renderFreeAgency();};renderFreeAgency();`);
+freeAgencyState=${JSON.stringify({available:players,profile:{payroll:{cap_space:2000000},roster:[]},order:[],transactions:[],complete:false})};window.setTestRules=value=>{activeLineupRules=value;renderFreeAgency();};window.setTestCap=value=>{freeAgencyState.profile.payroll.cap_space=value;renderFreeAgency();};window.emptyTestMarket=()=>{freeAgencyState.available=[];renderFreeAgency();};renderFreeAgency();`);
 const q=s=>d.querySelector(s),ids=()=>[...d.querySelectorAll('[data-fa-id]')].map(b=>b.dataset.faId);
 q('#schedule-section').hidden=false;q('#panel-free-agency').hidden=false;
 const change=(id,value)=>{q(id).value=value;q(id).dispatchEvent(new w.Event(id.includes('age-')?'input':'change'));};
 assert.deepEqual(ids(),['over','edge','young','other','old']);
 assert.equal(q('#fa-clear-filters').disabled,true);
+const unavailable = () => q('[data-fa-id="over"]');
+w.setTestRules(30);
+assert.match(unavailable().title, /open roster spot/);
+for (const rules of [31, 50]) {
+  w.setTestRules(rules);
+  assert.equal(unavailable().disabled, true);
+  assert.equal(unavailable().title, 'Requires enough cap space for this contract and required roster minimums');
+}
 const before=w.localStorage.getItem('arcade-league-save'),calls=requests;
 for(const [id,value] of [['#fa-age-min','17'],['#fa-age-max','25.5']]) {
  change(id,value);
