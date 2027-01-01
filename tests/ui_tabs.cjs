@@ -121,13 +121,20 @@ async function checkUI() {
    assert.equal(d.querySelector('#overall-rating').textContent,String(Math.round((entries.find(e=>e.team.id===managedTeam).ratings.offense+entries.find(e=>e.team.id===managedTeam).ratings.defense)/2)));
   }
   checkRankings(api.rankings,id);
-  const views=['roster','schedule','standings','rankings','league','game','playoffs','gm','help'];
+  const views=['roster','gm','schedule','game','playoffs','standings','rankings','league','help'];
   assert.deepEqual([...d.querySelectorAll('.view-tab:not([hidden])')].map(tab=>tab.id),views.map(view=>`view-${view}`));
   let requests=0;
   const originalFetch=w.fetch;
   w.fetch=(...args)=>{requests++;return originalFetch(...args)};
   function checkView(id) {
    assert.equal(d.querySelectorAll('.view-tab[aria-selected="true"]').length,1);
+   const section=d.querySelector(`#view-${id}`).dataset.section;
+   const activeMenu=d.querySelectorAll('[data-menu-section][aria-pressed="true"]');
+   assert.equal(activeMenu.length,1);
+   assert.equal(activeMenu[0].dataset.menuSection,section);
+   for(const tab of d.querySelectorAll('.view-tab')){
+    assert.equal(tab.hasAttribute('data-outside-section'),tab.dataset.section!==section);
+   }
    assert.equal(d.querySelectorAll('.view-panel:not([hidden])').length,1);
    for (const name of views) {
     const button=d.querySelector(`#view-${name}`),panel=d.querySelector(`#panel-${name}`);
@@ -143,7 +150,15 @@ async function checkUI() {
    assert.equal(d.querySelector('#overall-rating').closest('[role="tabpanel"]').id,'panel-roster');
    assert.equal(d.querySelector('#playoff-simulate').closest('[role="tabpanel"]'),null);
   }
-  function go(id) {d.querySelector(`#view-${id}`).click();checkView(id)}
+  function go(id) {
+   const tab=d.querySelector(`#view-${id}`);
+   if(tab.hasAttribute('data-outside-section')){
+    d.querySelector(`[data-menu-section="${tab.dataset.section}"]`).click();
+    assert.equal(tab.hasAttribute('data-outside-section'),false);
+   }
+   tab.click();
+   checkView(id);
+  }
   checkView('roster');
   for(const view of views) go(view);
   assert.equal(requests,0,'Switching views must not fetch or reset the season');
@@ -158,13 +173,20 @@ async function checkUI() {
    button.dispatchEvent(new w.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
    checkView(to);assert.equal(d.activeElement.id,`view-${to}`);
   }
-  key('roster','ArrowLeft','help');
-  key('help','ArrowRight','roster');
-  key('schedule','End','help');
+  go('roster');
+  key('roster','ArrowUp','gm');
   key('gm','Home','roster');
-  key('roster','ArrowRight','schedule');
-  key('league','ArrowRight','game');
-  key('game','ArrowRight','playoffs');
+  go('schedule');
+  key('schedule','End','playoffs');
+  key('playoffs','ArrowDown','schedule');
+  key('schedule','ArrowDown','game');
+  go('standings');
+  key('standings','ArrowUp','league');
+  d.querySelector('[data-menu-section="franchise"]').click();
+  checkView('roster');
+  d.querySelector('[data-menu-section="help"]').click();
+  checkView('help');
+  assert.equal(requests,0,'Switching menu sections does not fetch');
   const rosterGroup=d.querySelector('.roster-group');rosterGroup.open=false;
   go('schedule');go('roster');assert.equal(rosterGroup.open,false);
   go('league');

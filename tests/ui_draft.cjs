@@ -197,7 +197,7 @@ async function checks(){
  p.state.defer=false;p.state.release();await until(()=>save(p).draftChoices.length===2);
  assert.equal(q(p,'#panel-roster').hidden,false);assert.equal(p.state.scrolls.filter(id=>id==='draft-prospect-list').length,scrollCount);
  q(p,'#roster-draft-return').click();assert.equal(q(p,'#panel-draft').hidden,false);assert.equal(q(p,'#draft-position').value,'WR');assert.equal(q(p,'#draft-prospect-list').scrollTop,0);assert.equal(p.d.activeElement.id,'draft-prospect-list');
- const keyboardCalls=p.state.calls;q(p,'#view-help').click();q(p,'#view-help').dispatchEvent(new p.w.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
+ const keyboardCalls=p.state.calls;q(p,'#view-roster').click();q(p,'#view-roster').dispatchEvent(new p.w.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
  assert.equal(q(p,'#panel-draft').hidden,false);assert.equal(p.state.calls,keyboardCalls);
  const noMatches=['QB','WR','TE','RB','OL','K','DL','LB','CB','S'].find(pos=>!p.state.last.available.some(player=>player.position===pos));
  if(noMatches){q(p,'#draft-position').value=noMatches;q(p,'#draft-position').dispatchEvent(new p.w.Event('change'));assert.equal(q(p,'#draft-no-matches').hidden,false);assert.equal(q(p,'#draft-prospects').children.length,0);}

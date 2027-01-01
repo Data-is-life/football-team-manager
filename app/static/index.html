@@ -46,6 +46,12 @@
 
 
         <section id="schedule-section" class="schedule-section" hidden>
+          <nav class="career-menu" aria-label="Career sections">
+            <button type="button" data-menu-section="franchise" data-menu-view="roster" aria-pressed="false">Franchise</button>
+            <button type="button" data-menu-section="season" data-menu-view="schedule" aria-pressed="true">Season</button>
+            <button type="button" data-menu-section="league" data-menu-view="standings" aria-pressed="false">League</button>
+            <button type="button" data-menu-section="help" data-menu-view="help" aria-pressed="false">Help</button>
+          </nav>
           <header class="career-header">
             <div>
               <p class="eyebrow"><span id="team-group"></span> · <span id="career-week"></span></p>
@@ -97,20 +103,22 @@
             <button id="welcome-dismiss" type="button">Got it</button>
             <button id="welcome-help" class="secondary-button" type="button">Read How to Play</button>
           </section>
-          <div class="view-tabs" role="tablist" aria-label="Team and league views">
-            <a id="view-roster" class="view-tab" href="/roster" role="tab" aria-selected="false" aria-controls="panel-roster" tabindex="-1">Roster</a>
-            <button id="view-free-agency" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-free-agency" tabindex="-1" hidden>Free Agency</button>
-            <button id="view-trades" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-trades" tabindex="-1" hidden>Trades</button>
-            <a id="view-schedule" class="view-tab" href="/schedule" role="tab" aria-selected="true" aria-controls="panel-schedule" tabindex="0">Schedule</a>
-            <button id="view-standings" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-standings" tabindex="-1">Standings</button>
-            <button id="view-rankings" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-rankings" tabindex="-1">Rankings</button>
-            <button id="view-league" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-league" tabindex="-1">League Results</button>
-            <button id="view-game" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-game" tabindex="-1">Game Stats</button>
-            <button id="view-playoffs" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-playoffs" tabindex="-1">Playoffs</button>
-            <button id="view-gm" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-gm" tabindex="-1">GM Records</button>
-            <button id="view-help" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-help" tabindex="-1">How to Play</button>
-            <button id="view-draft" class="view-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-draft" tabindex="-1" hidden>Draft</button>
-          </div>
+          <div class="career-layout">
+            <div class="view-tabs" role="tablist" aria-label="Season pages" aria-orientation="vertical">
+              <a id="view-roster" class="view-tab" data-outside-section data-section="franchise" href="/roster" role="tab" aria-selected="false" aria-controls="panel-roster" tabindex="-1">Roster</a>
+              <button id="view-draft" class="view-tab" data-outside-section data-section="franchise" type="button" role="tab" aria-selected="false" aria-controls="panel-draft" tabindex="-1" hidden>Draft</button>
+              <button id="view-free-agency" class="view-tab" data-outside-section data-section="franchise" type="button" role="tab" aria-selected="false" aria-controls="panel-free-agency" tabindex="-1" hidden>Free Agency</button>
+              <button id="view-trades" class="view-tab" data-outside-section data-section="franchise" type="button" role="tab" aria-selected="false" aria-controls="panel-trades" tabindex="-1" hidden>Trades</button>
+              <button id="view-gm" class="view-tab" data-outside-section data-section="franchise" type="button" role="tab" aria-selected="false" aria-controls="panel-gm" tabindex="-1">GM Records</button>
+              <a id="view-schedule" class="view-tab" data-section="season" href="/schedule" role="tab" aria-selected="true" aria-controls="panel-schedule" tabindex="0">Schedule</a>
+              <button id="view-game" class="view-tab" data-section="season" type="button" role="tab" aria-selected="false" aria-controls="panel-game" tabindex="-1">Game Stats</button>
+              <button id="view-playoffs" class="view-tab" data-section="season" type="button" role="tab" aria-selected="false" aria-controls="panel-playoffs" tabindex="-1">Playoffs</button>
+              <button id="view-standings" class="view-tab" data-outside-section data-section="league" type="button" role="tab" aria-selected="false" aria-controls="panel-standings" tabindex="-1">Standings</button>
+              <button id="view-rankings" class="view-tab" data-outside-section data-section="league" type="button" role="tab" aria-selected="false" aria-controls="panel-rankings" tabindex="-1">Rankings</button>
+              <button id="view-league" class="view-tab" data-outside-section data-section="league" type="button" role="tab" aria-selected="false" aria-controls="panel-league" tabindex="-1">League Results</button>
+              <button id="view-help" class="view-tab" data-outside-section data-section="help" type="button" role="tab" aria-selected="false" aria-controls="panel-help" tabindex="-1">How to Play</button>
+            </div>
+            <div class="career-content">
           <div id="panel-free-agency" class="view-panel" role="tabpanel" aria-labelledby="view-free-agency" tabindex="0" hidden>
         <section id="free-agency" class="selector-card" aria-labelledby="fa-title" hidden>
           <h2 id="fa-title" tabindex="-1">Free agency</h2>
@@ -501,6 +509,8 @@
               </div>
             </div>
           </section>
+            </div>
+          </div>
         </section>
       </section>
     </main>
