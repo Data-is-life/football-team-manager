@@ -89,6 +89,12 @@ let playoffState = null;
 const playoffsStart = document.querySelector('#playoffs-start');
 const playoffSimulate = document.querySelector('#playoff-simulate');
 const postseasonSection = document.querySelector('#postseason-section');
+const careerMenu = [...document.querySelectorAll("[data-menu-section]")];
+const sideMenu = document.querySelector(".view-tabs");
+const narrowMenu = window.matchMedia?.("(max-width: 720px)");
+const updateMenuOrientation = () => sideMenu.setAttribute("aria-orientation", narrowMenu?.matches ? "horizontal" : "vertical");
+narrowMenu?.addEventListener("change", updateMenuOrientation);
+updateMenuOrientation();
 const viewTabs = [...document.querySelectorAll(".view-tab")];
 const rosterCompetition = document.querySelector("#roster-competition");
 let rosterProfile = null;
@@ -994,8 +1000,16 @@ function activateView(id, { focus = false, navigation = "auto", playerId, fromRo
   const pageName = id === "player" ? document.querySelector("#player-overview-name").textContent
     : document.getElementById(`view-${id}`).textContent;
   document.title = `${pageName} · Arcade League`;
+  const menuView = document.getElementById(id === "player" ? "view-roster" : `view-${id}`);
+  const section = menuView.dataset.section;
+  for (const entry of careerMenu) {
+    const selected = entry.dataset.menuSection === section;
+    entry.setAttribute("aria-pressed", String(selected));
+    if (selected) sideMenu.setAttribute("aria-label", `${entry.textContent} pages`);
+  }
   for (const tab of viewTabs) {
     const selected = tab.id === `view-${id}`;
+    tab.toggleAttribute("data-outside-section", tab.dataset.section !== section);
     tab.setAttribute("aria-selected", String(selected));
     tab.tabIndex = selected || (id === "player" && tab.id === "view-roster") ? 0 : -1;
     document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
@@ -1013,6 +1027,13 @@ function activateView(id, { focus = false, navigation = "auto", playerId, fromRo
   }
 }
 
+for (const entry of careerMenu) {
+  entry.addEventListener("click", () => {
+    if (entry.getAttribute("aria-pressed") === "true") return;
+    activateView(entry.dataset.menuView, { navigation: "push" });
+  });
+}
+
 viewTabs.forEach(tab => {
   const view = tab.id.slice(5);
   tab.addEventListener("click", event => {
@@ -1021,11 +1042,12 @@ viewTabs.forEach(tab => {
     if (careerPagePaths[view]) focusCareerPage();
   });
   tab.addEventListener("keydown", event => {
-    const tabs = viewTabs.filter(item => !item.hidden), index = tabs.indexOf(tab);
+    const tabs = viewTabs.filter(item => !item.hidden && item.dataset.section === tab.dataset.section);
+    const index = tabs.indexOf(tab);
     let next;
     if (event.key === " " && tab.matches("a")) next = index;
-    else if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
-    else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+    else if (["ArrowDown", "ArrowRight"].includes(event.key)) next = (index + 1) % tabs.length;
+    else if (["ArrowUp", "ArrowLeft"].includes(event.key)) next = (index - 1 + tabs.length) % tabs.length;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = tabs.length - 1;
     else return;
