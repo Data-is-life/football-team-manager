@@ -42,6 +42,9 @@ async function checkUI() {
    return fail && path.startsWith('/api/playoffs/') ? Promise.resolve({ok:false}) : fetch(url);
   };
   w.HTMLElement.prototype.scrollIntoView=()=>{};
+  const menuMedia=new w.EventTarget();
+  menuMedia.matches=false;
+  w.matchMedia=()=>menuMedia;
   // Restore pre-rebuild careers to retain explicit bye/elimination/champion coverage.
   w.localStorage.setItem('arcade-league-save',JSON.stringify({version:7,teamId:id,runSeed:fixtureSeed,season:1,week:0,lineupRules:4,developmentStart:1,priorStandings:{},history:[],draftChoices:null,dropped:[],career:[],playoffRound:null}));
   w.eval(require('./historical-save-fixtures.cjs').allowHistoricalFixtures(fs.readFileSync(path.join(root,'app/static/app.js'),'utf8')));
@@ -146,7 +149,11 @@ async function checkUI() {
    const controls=d.querySelector('#simulate-button').closest('.week-control');
    assert.equal(controls.closest('[hidden]'),null);
    assert.equal(controls.closest('[role="tabpanel"]'),null);
-   assert.ok(controls.compareDocumentPosition(d.querySelector('.view-tabs'))&w.Node.DOCUMENT_POSITION_FOLLOWING);
+   const topMenu=d.querySelector('.topbar .career-menu');
+   assert.ok(topMenu.compareDocumentPosition(controls)&w.Node.DOCUMENT_POSITION_FOLLOWING);
+   const sideMenu=d.querySelector('#career-pages');
+   assert.equal(sideMenu.nextElementSibling,controls.closest('.career-content'));
+   assert.equal(d.querySelector('#career-pages-toggle').getAttribute('aria-controls'),sideMenu.id);
    assert.equal(d.querySelector('#overall-rating').closest('[role="tabpanel"]').id,'panel-roster');
    assert.equal(d.querySelector('#playoff-simulate').closest('[role="tabpanel"]'),null);
   }
@@ -160,6 +167,23 @@ async function checkUI() {
    checkView(id);
   }
   checkView('roster');
+  const pages=d.querySelector('#career-pages-toggle');
+  const sideMenu=d.querySelector('#career-pages');
+  menuMedia.matches=true;
+  menuMedia.dispatchEvent(new w.Event('change'));
+  assert.equal(pages.getAttribute('aria-expanded'),'false');
+  pages.click();
+  assert.equal(pages.getAttribute('aria-expanded'),'true');
+  assert.equal(d.activeElement.id,'view-roster');
+  d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+  assert.equal(sideMenu.hasAttribute('data-open'),false);
+  assert.equal(d.activeElement,pages);
+  pages.click();
+  go('gm');
+  assert.equal(pages.getAttribute('aria-expanded'),'false');
+  assert.equal(d.activeElement.id,'panel-gm');
+  menuMedia.matches=false;
+  menuMedia.dispatchEvent(new w.Event('change'));
   for(const view of views) go(view);
   assert.equal(requests,0,'Switching views must not fetch or reset the season');
   const rankingsSave=w.localStorage.getItem('arcade-league-save');

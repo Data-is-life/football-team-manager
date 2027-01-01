@@ -91,10 +91,30 @@ const playoffSimulate = document.querySelector('#playoff-simulate');
 const postseasonSection = document.querySelector('#postseason-section');
 const careerMenu = [...document.querySelectorAll("[data-menu-section]")];
 const sideMenu = document.querySelector(".view-tabs");
+const sideMenuToggle = document.querySelector("#career-pages-toggle");
 const narrowMenu = window.matchMedia?.("(max-width: 720px)");
-const updateMenuOrientation = () => sideMenu.setAttribute("aria-orientation", narrowMenu?.matches ? "horizontal" : "vertical");
-narrowMenu?.addEventListener("change", updateMenuOrientation);
-updateMenuOrientation();
+
+function setSideMenu(open) {
+  sideMenu.toggleAttribute("data-open", open);
+  sideMenuToggle.setAttribute("aria-expanded", String(open));
+}
+
+sideMenuToggle.addEventListener("click", () => {
+  const open = !sideMenu.hasAttribute("data-open");
+  setSideMenu(open);
+  if (open) sideMenu.querySelector('[tabindex="0"]')?.focus();
+});
+sideMenu.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !narrowMenu?.matches) return;
+  event.preventDefault();
+  setSideMenu(false);
+  sideMenuToggle.focus();
+});
+narrowMenu?.addEventListener("change", () => {
+  const focusInMenu = sideMenu.contains(document.activeElement);
+  setSideMenu(false);
+  if (narrowMenu.matches && focusInMenu) sideMenuToggle.focus();
+});
 const viewTabs = [...document.querySelectorAll(".view-tab")];
 const rosterCompetition = document.querySelector("#roster-competition");
 let rosterProfile = null;
@@ -968,6 +988,10 @@ function restoreCareerLocation({ popped = false } = {}) {
 }
 
 function focusAfterNoticeDismissal() {
+  if (narrowMenu?.matches && !sideMenu.hasAttribute("data-open")) {
+    sideMenuToggle.focus({ preventScroll: true });
+    return;
+  }
   const target = document.querySelector('.view-tab[aria-selected="true"]')
     ?? document.querySelector("#player-overview:not([hidden]) #player-overview-name");
   target?.focus({ preventScroll: true });
@@ -1012,10 +1036,12 @@ function activateView(id, { focus = false, navigation = "auto", playerId, fromRo
     tab.toggleAttribute("data-outside-section", tab.dataset.section !== section);
     tab.setAttribute("aria-selected", String(selected));
     tab.tabIndex = selected || (id === "player" && tab.id === "view-roster") ? 0 : -1;
-    document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+    const panel = document.getElementById(tab.getAttribute("aria-controls"));
+    panel.hidden = !selected;
     if (selected && focus) {
-      tab.focus({ preventScroll: true });
-      tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      const target = narrowMenu?.matches && !sideMenu.hasAttribute("data-open") ? panel : tab;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   }
   if (navigation !== "pop" && !(navigation === "auto" && restoring)) {
@@ -1039,7 +1065,12 @@ viewTabs.forEach(tab => {
   tab.addEventListener("click", event => {
     if (!followCareerLink(event)) return;
     activateView(view, { navigation: "push" });
-    if (careerPagePaths[view]) focusCareerPage();
+    if (narrowMenu?.matches) {
+      setSideMenu(false);
+      document.getElementById(tab.getAttribute("aria-controls")).focus();
+    } else if (careerPagePaths[view]) {
+      focusCareerPage();
+    }
   });
   tab.addEventListener("keydown", event => {
     const tabs = viewTabs.filter(item => !item.hidden && item.dataset.section === tab.dataset.section);
@@ -2053,6 +2084,7 @@ document.querySelector("#change-team-button").addEventListener("click", () => {
   if (playoffBusy || seasonSimulationActive || restoring) return;
   closeSeasonConfirmation(false);
   simulationMore.open = false;
+  setSideMenu(false);
   scheduleSection.hidden = true;
   franchiseSetup.hidden = false;
   cancelTeamChange.hidden = false;
