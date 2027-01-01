@@ -32,13 +32,15 @@ simulates the action and shows the final scores and player stats.
 2. **Sign your own players.** Renew or release expiring veterans, and sign or
    release each drafted rookie. Active contracts continue automatically. Resolve
    cap issues before opening the market.
-3. **Use free agency.** Sign at fixed asking prices or end the market. There are
-   no timed rounds or automatic discounts. CPU teams also compete for players.
-   Filter by position, age, or cap space. Select **Sign** to review the offer and
-   projected payroll, then select **Confirm signing** to accept.
-4. **Review your roster and payroll.** Keep 31–38 players, satisfy position minimums,
-   and fit the 60% payroll floor and salary cap. Use **Meet payroll minimum** if
-   needed. Trading is temporarily paused.
+3. **Use free agency.** Filter by position, age, or cap space. Select **Sign**
+   to review the fixed asking price and projected payroll, then select
+   **Confirm signing** to accept. CPU teams also compete for players. Select
+   **Finish free agency** to advance to roster review.
+4. **Review your roster and payroll.** Before starting the season, keep 31–38
+   players, meet each position minimum, and fit the 60% payroll floor and salary
+   cap. Use **Meet payroll minimum** if needed. If you still need players, select
+   **Back to free agency** from the roster. After signing more players, select
+   **Finish free agency** again. Trading is temporarily paused.
 5. **Start the season.** Choose **Start season**. Aging and
    development run automatically once, with no training-camp step. Rookie outcomes
    are 25% boom, 5% bust, and 70% regular development for your rookies. CPU
