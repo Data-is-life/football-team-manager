@@ -179,6 +179,16 @@ async function checkUI() {
   assert.equal(sideMenu.hasAttribute('data-open'),false);
   assert.equal(d.activeElement,pages);
   pages.click();
+  d.querySelector('#team-name').click();
+  assert.equal(pages.getAttribute('aria-expanded'),'false');
+  assert.equal(d.activeElement,pages);
+  pages.click();
+  const franchiseMenu=d.querySelector('[data-menu-section="franchise"]');
+  franchiseMenu.focus();
+  franchiseMenu.click();
+  assert.equal(pages.getAttribute('aria-expanded'),'false');
+  assert.equal(d.activeElement,franchiseMenu);
+  pages.click();
   go('gm');
   assert.equal(pages.getAttribute('aria-expanded'),'false');
   assert.equal(d.activeElement.id,'panel-gm');

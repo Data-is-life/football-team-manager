@@ -104,6 +104,15 @@ sideMenuToggle.addEventListener("click", () => {
   setSideMenu(open);
   if (open) sideMenu.querySelector('[tabindex="0"]')?.focus();
 });
+document.addEventListener("click", event => {
+  if (!sideMenu.hasAttribute("data-open") ||
+      sideMenu.contains(event.target) || sideMenuToggle.contains(event.target)) return;
+  const focused = document.activeElement;
+  setSideMenu(false);
+  if (focused === document.body || sideMenu.contains(focused)) {
+    sideMenuToggle.focus({ preventScroll: true });
+  }
+});
 sideMenu.addEventListener("keydown", event => {
   if (event.key !== "Escape" || !narrowMenu?.matches) return;
   event.preventDefault();
